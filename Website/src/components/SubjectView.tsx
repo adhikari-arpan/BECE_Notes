@@ -28,6 +28,7 @@ import { Logo } from '@/components/Logo';
 import { Link } from '@/components/Link';
 import { BackArrow } from '@/components/PageHero';
 import { ShareButton } from '@/components/ShareButton';
+import { FavoriteButton } from '@/components/FavoriteButton';
 import { FileVote } from '@/components/FileVote';
 import { Breadcrumbs } from '@/components/Breadcrumbs';
 import { PaperViewer, PastQuestionsView } from '@/components/PastQuestionsView';
@@ -350,7 +351,10 @@ function SubjectOverview({ semester, homeSemester, subject, pastPapers }: { seme
               {[subject.kind === 'course' && !/^ELEC\b/.test(subject.code) ? subject.code : '', homeSemester.label, subject.credits !== null ? plural(subject.credits, 'credit') : ''].filter(Boolean).join(' · ')}
             </span>
           </div>
-          <ShareButton title={`${subject.name} notes`} />
+          <div className="ov-head-actions">
+            <FavoriteButton subjectId={subject.id} subjectName={subject.name} />
+            <ShareButton title={`${subject.name} notes`} />
+          </div>
         </header>
         <div className="ov-layout">
         <nav className="ov-chips" aria-label="In this subject">

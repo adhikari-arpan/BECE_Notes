@@ -50,6 +50,8 @@ export interface Profile {
   college?: CollegeKey;
   /** The college's name when it isn't in the list. */
   collegeOther?: string;
+  /** Starred subjects: subject id → when it was starred. */
+  favorites?: Record<string, number>;
   createdAt?: number;
 }
 
@@ -138,9 +140,10 @@ async function loadProfile(user: User) {
     }
     if (current !== user) return;
     set({ status: 'signed-in', profile });
+    const starring = pendingFavorite !== null;
     onProfileLoaded.forEach((fn) => fn(profile, isNew));
-    // First sign-in: ask for the rest of the profile.
-    if (isNew) navigate('/account');
+    // First sign-in: ask for the rest of the profile (unless they signed in to star a subject: stay there).
+    if (isNew && !starring) navigate('/account');
   } catch (e) {
     if (current !== user) return;
     set({ status: 'signed-in', profile: { name: user.displayName ?? '' }, error: e instanceof Error ? e.message : String(e) });
@@ -170,6 +173,7 @@ export async function signIn() {
   } catch (e) {
     const code = (e as { code?: string }).code;
     const closed = code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request';
+    pendingFavorite = null;
     set({ status: current ? 'signed-in' : 'signed-out', error: closed ? null : "Couldn't sign in. Please try again." });
   }
 }
@@ -217,6 +221,43 @@ export async function saveProfile(change: { name: string; batch: number | null; 
   set({ profile });
   onProfileSaved.forEach((fn) => fn(profile));
 }
+
+/** At most this many starred subjects. */
+export const MAX_FAVORITES = 40;
+/** A subject starred while signed out, saved once sign-in finishes. */
+let pendingFavorite: string | null = null;
+
+export const isFavorite = (profile: Profile | null, subjectId: string) => Boolean(profile?.favorites?.[subjectId]);
+
+/** Stars or un-stars a subject. Signed out: signs in first, then stars it. */
+export async function toggleFavorite(subjectId: string) {
+  if (state.status !== 'signed-in' || !state.profile) {
+    pendingFavorite = subjectId;
+    return signIn();
+  }
+  const favorites = { ...state.profile.favorites };
+  const on = !favorites[subjectId];
+  if (on && Object.keys(favorites).length >= MAX_FAVORITES) {
+    set({ error: `You can star up to ${MAX_FAVORITES} subjects.` });
+    return;
+  }
+  if (on) favorites[subjectId] = Date.now();
+  else delete favorites[subjectId];
+  const before = state.profile.favorites;
+  updateLocalProfile({ favorites }); // shown at once; undone if saving fails
+  try {
+    await userRequest(on ? 'PUT' : 'DELETE', `/favorites/${encodeURIComponent(subjectId)}`, on ? favorites[subjectId] : undefined);
+  } catch (e) {
+    updateLocalProfile({ favorites: before });
+    set({ error: e instanceof Error ? e.message : String(e) });
+  }
+}
+
+afterProfileLoaded((profile) => {
+  const id = pendingFavorite;
+  pendingFavorite = null;
+  if (id && !isFavorite(profile, id)) void toggleFavorite(id);
+});
 
 // Someone who signed in before: confirm their session as the site starts.
 if (typeof window !== 'undefined' && DB_URL && readFlag()) {

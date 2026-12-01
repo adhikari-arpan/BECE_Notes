@@ -47,3 +47,11 @@
   .account-who { flex-wrap: wrap; }
   .account-who .account-secondary { width: 100%; justify-content: center; }
 }
+
+.account-starred { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.account-starred li { display: flex; align-items: center; gap: 8px; padding: 8px 8px 8px 12px; border-radius: 10px; border: 1px solid var(--c-dde3dc); }
+.account-starred a { display: flex; align-items: baseline; gap: 8px; flex: 1; min-width: 0; color: var(--c-0b1f1a); font: 600 14px 'DM Sans', sans-serif; text-decoration: none; }
+.account-starred a:hover { text-decoration: underline; }
+.account-starred small { color: var(--c-5c6b64); font-weight: 500; font-size: 12px; white-space: nowrap; }
+.account-starred button { display: grid; place-items: center; width: 30px; height: 30px; flex-shrink: 0; border: 0; border-radius: 8px; background: transparent; color: var(--c-5c6b64); cursor: pointer; }
+.account-starred button:hover { background: rgba(192,57,43,.08); color: #c0392b; }
