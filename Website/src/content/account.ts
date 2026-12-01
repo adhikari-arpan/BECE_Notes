@@ -18,8 +18,38 @@ import { navigate } from '@/content/router';
 const DB_URL = (import.meta.env.VITE_FIREBASE_DB_URL ?? '').replace(/\/+$/, '');
 const FLAG = 'bece-notes:signed-in';
 
+/** Pokhara University colleges that teach BE Computer Engineering. `key` is stored (and counted on /analytics). */
+export const COLLEGES = [
+  { key: 'ncit', name: 'Nepal College of Information Technology (NCIT)', place: 'Balkumari, Lalitpur' },
+  { key: 'cosmos', name: 'Cosmos College of Management and Technology', place: 'Sitapaila, Kathmandu' },
+  { key: 'gces', name: 'Gandaki College of Engineering and Science', place: 'Lamachaur, Pokhara' },
+  { key: 'uesc', name: 'Universal Engineering and Science College', place: 'Chakupat, Lalitpur' },
+  { key: 'nec', name: 'Nepal Engineering College (NEC)', place: 'Changunarayan, Bhaktapur' },
+  { key: 'soe', name: 'School of Engineering, Pokhara University', place: 'Pokhara, Kaski' },
+  { key: 'lec', name: 'Lumbini Engineering College', place: 'Bhalbari, Rupandehi' },
+  { key: 'nast', name: 'National Academy of Science and Technology (Dhangadi Engineering College)', place: 'Dhangadhi, Kailali' },
+  { key: 'rec', name: 'Rapti Engineering College', place: 'Ghorahi, Dang' },
+  { key: 'utc', name: 'United Technical College', place: 'Bharatpur, Chitwan' },
+  { key: 'mbma', name: 'Madan Bhandari Memorial Academy', place: 'Urlabari, Morang' },
+  { key: 'pec', name: 'Pokhara Engineering College', place: 'Phirke, Pokhara' },
+  { key: 'oxford', name: 'Oxford College of Engineering and Management', place: 'Gaindakot, Nawalpur' },
+  { key: 'eec', name: 'Everest Engineering College', place: 'Sanepa, Lalitpur' },
+  { key: 'other', name: 'Other college', place: '' },
+] as const;
+export type CollegeKey = (typeof COLLEGES)[number]['key'];
+export const collegeName = (key: string | undefined, other?: string) =>
+  key === 'other' ? other || 'Other college' : COLLEGES.find((c) => c.key === key)?.name ?? '';
+
+/** Batch = the year (AD) someone started BECE, newest first. */
+const THIS_YEAR = new Date().getFullYear();
+export const BATCHES = Array.from({ length: THIS_YEAR - 2012 + 1 }, (_, i) => THIS_YEAR - i);
+
 export interface Profile {
   name: string;
+  batch?: number;
+  college?: CollegeKey;
+  /** The college's name when it isn't in the list. */
+  collegeOther?: string;
   createdAt?: number;
 }
 
@@ -168,6 +198,24 @@ export async function deleteAccount() {
 
 export function updateLocalProfile(change: Partial<Profile>) {
   if (state.profile) set({ profile: { ...state.profile, ...change } });
+}
+
+/** Hook for later steps to run after the profile form is saved. */
+const onProfileSaved: ((profile: Profile) => void)[] = [];
+export const afterProfileSaved = (fn: (profile: Profile) => void) => onProfileSaved.push(fn);
+
+/** Saves name, batch and college (an empty field removes it). */
+export async function saveProfile(change: { name: string; batch: number | null; college: CollegeKey | null; collegeOther: string }) {
+  const body = {
+    name: change.name.trim().slice(0, 100),
+    batch: change.batch,
+    college: change.college,
+    collegeOther: change.college === 'other' && change.collegeOther.trim() ? change.collegeOther.trim().slice(0, 100) : null,
+  };
+  await userRequest('PATCH', '', body); // null deletes a field
+  const profile: Profile = { ...state.profile, name: body.name, batch: body.batch ?? undefined, college: body.college ?? undefined, collegeOther: body.collegeOther ?? undefined };
+  set({ profile });
+  onProfileSaved.forEach((fn) => fn(profile));
 }
 
 // Someone who signed in before: confirm their session as the site starts.

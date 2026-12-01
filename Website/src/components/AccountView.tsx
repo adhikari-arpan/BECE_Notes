@@ -4,13 +4,14 @@ import { PageHero } from '@/components/PageHero';
 import { Loader } from '@/components/Loader';
 import { Link } from '@/components/Link';
 import { Avatar, BetaBadge } from '@/components/AccountButton';
+import { ProfileForm } from '@/components/ProfileForm';
 import { accountsEnabled, deleteAccount, signIn, signOut, useAccount } from '@/content/account';
 import { navigate } from '@/content/router';
 import './AccountView.css';
 
 /** /account: sign in, or the signed-in person's profile. Not indexed (see App.tsx). */
 export function AccountView() {
-  const { status, user, error } = useAccount();
+  const { status, user, profile, error } = useAccount();
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
 
@@ -64,6 +65,8 @@ export function AccountView() {
               <button type="button" className="account-secondary" onClick={() => void signOut()}><LogOut size={15} /> Sign out</button>
             </div>
             {error && <p className="account-error" role="alert">{error}</p>}
+
+            {profile && <ProfileForm key={user.uid} profile={profile} />}
 
             <div className="account-card account-danger">
               <h3>Delete account</h3>

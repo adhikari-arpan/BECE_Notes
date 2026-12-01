@@ -30,7 +30,19 @@
 .account-delete:hover:not(:disabled) { background: rgba(192,57,43,.08); }
 .account-delete:disabled { opacity: .6; cursor: default; }
 
+.account-profile { display: grid; gap: 14px; }
+.account-profile h3, .account-profile p { margin-bottom: 0; }
+.account-field { display: grid; gap: 6px; min-width: 0; flex: 1; }
+.account-field span { font: 600 12.5px 'DM Sans', sans-serif; color: var(--c-4c5b54); }
+.account-field input, .account-field select { width: 100%; height: 42px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--c-dde3dc); background: var(--c-fffdf7); color: var(--c-0b1f1a); font: 500 14px 'DM Sans', sans-serif; text-overflow: ellipsis; }
+.account-field input:focus, .account-field select:focus { outline: none; border-color: #e5a927; box-shadow: 0 0 0 3px rgba(229,169,39,.2); }
+.account-field-row { display: flex; gap: 12px; }
+.account-field-batch { flex: 0 0 170px; }
+.account-actions { display: flex; gap: 10px; }
+
 @media (max-width: 560px) {
+  .account-field-row { flex-direction: column; }
+  .account-field-batch { flex: 1; }
   .account-card { padding: 18px 16px; }
   .account-who { flex-wrap: wrap; }
   .account-who .account-secondary { width: 100%; justify-content: center; }
