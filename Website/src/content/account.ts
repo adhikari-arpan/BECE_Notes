@@ -50,6 +50,10 @@ export interface Profile {
   college?: CollegeKey;
   /** The college's name when it isn't in the list. */
   collegeOther?: string;
+  /** Activity marks (members.ts): the last day and month this person was counted as active, and the month their batch/college was counted. */
+  lastActiveDay?: string;
+  lastActiveMonth?: string;
+  countedMonth?: string;
   /** Starred subjects: subject id → when it was starred. */
   favorites?: Record<string, number>;
   createdAt?: number;

@@ -46,3 +46,39 @@ One-time setup:
 5. Put it in `Website/.env` (see `.env.example`) as `VITE_FIREBASE_DB_URL=...`. For deployed builds, set the same variable in your host / CI environment.
 
 Without the variable the counter is simply hidden.
+
+## Accounts (beta)
+
+Signing in is optional (Google only, through Firebase Authentication); every page stays public. A signed-in
+person's profile (name, batch, college, starred subjects) lives at `users/<uid>` in the same database
+(`src/content/account.ts`). Member counts for /analytics are anonymous "+1" counters like the visit counters
+(`src/content/members.ts`).
+
+One-time setup in the Firebase console:
+
+1. **Build → Authentication → Get started → Sign-in method → Google → Enable** (pick a support email) → Save.
+2. **Authentication → Settings → Authorized domains → Add domain**: `notes.arpanadhikari7.com.np`.
+3. **Realtime Database → Rules**: keep the `counters` rules as they are and add `users` next to them, inside `"rules"`:
+
+```json
+"users": {
+  "$uid": {
+    ".read": "auth != null && auth.uid === $uid",
+    ".write": "auth != null && auth.uid === $uid",
+    "name": { ".validate": "newData.isString() && newData.val().length <= 100" },
+    "batch": { ".validate": "newData.isNumber() && newData.val() >= 2000 && newData.val() <= 2100" },
+    "college": { ".validate": "newData.isString() && newData.val().length <= 20" },
+    "collegeOther": { ".validate": "newData.isString() && newData.val().length <= 100" },
+    "createdAt": { ".validate": "newData.isNumber()" },
+    "lastActiveDay": { ".validate": "newData.isString() && newData.val().length <= 10" },
+    "lastActiveMonth": { ".validate": "newData.isString() && newData.val().length <= 7" },
+    "countedMonth": { ".validate": "newData.isString() && newData.val().length <= 7" },
+    "favorites": {
+      "$subject": { ".validate": "newData.isNumber() && $subject.length <= 120" }
+    },
+    "$other": { ".validate": false }
+  }
+}
+```
+
+Each person can read and write only their own `users/<uid>`; nobody can list other users.

@@ -137,6 +137,12 @@ function hitBreakdown(kind: Breakdown, key: string, counter: string) {
   void fetch(`${DB_URL}/counters/${breakdownSite(kind, key)}/${counter}.json`, { method: 'PUT', body: JSON.stringify({ '.sv': { increment: 1 } }) }).catch(() => {});
 }
 
+/** A "+1" on any counter, e.g. the signed-in member counts (members.ts). Development counts into "<counter>-dev". */
+export function hitCounter(site: string, counter: string) {
+  if (!DB_URL || !/^[a-z0-9-]+$/.test(site) || site.length > 40) return;
+  void fetch(`${DB_URL}/counters/${site}/${counter}${SUFFIX}.json`, { method: 'PUT', body: JSON.stringify({ '.sv': { increment: 1 } }) }).catch(() => {});
+}
+
 /** "mobile", "tablet" or "desktop", from the browser's own report or its user agent. */
 export function deviceType(): 'mobile' | 'tablet' | 'desktop' {
   const ua = navigator.userAgent;

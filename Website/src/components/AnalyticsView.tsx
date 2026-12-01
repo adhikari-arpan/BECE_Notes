@@ -6,9 +6,10 @@ import { CountUp } from '@/components/CountUp';
 import { Loader } from '@/components/Loader';
 import { DownloadPitch } from '@/components/DownloadPitch';
 import { Link } from '@/components/Link';
-import { DB_HOST, loadAnalytics, loadHelpfulness, loadTopPagesToday, type HelpRow, nepalToday, rawCounterUrl, type AnalyticsData, type DayCount, type Row } from '@/content/analytics';
+import { DB_HOST, loadAnalytics, loadHelpfulness, loadMembers, loadTopPagesToday, type HelpRow, type MembersData, nepalToday, rawCounterUrl, type AnalyticsData, type DayCount, type Row } from '@/content/analytics';
 import { BREAKDOWNS_SINCE, COUNTING_SINCE, COUNTRIES_SINCE, PAGES_DAILY_SINCE } from '@/content/visits';
 import { SITE_LIBRARY } from '@/content/sponsor';
+import { MEMBERS_SINCE } from '@/content/members';
 import './AnalyticsView.css';
 
 const CONTACT_EMAIL = 'adhikariarpan2063@gmail.com';
@@ -151,6 +152,7 @@ function Dashboard({ data, loading, onRefresh }: { data: AnalyticsData; loading:
         <Panel title="Busiest days of the week" note="Average visitors per weekday">
           <WeekdayChart daily={daily} />
         </Panel>
+        <Members />
       </div>
 
       {/* For sponsors: what's on the site and who it's for */}
@@ -555,6 +557,38 @@ function TopPagesToday() {
         <p className="an-empty">No page visits counted yet today.</p>
       )}
     </Panel>
+  );
+}
+
+/** Signed-in members (beta): two panels, the numbers and batches, then colleges. Loads on its own. */
+function Members() {
+  const [data, setData] = useState<MembersData | null | undefined>(undefined);
+  useEffect(() => {
+    loadMembers().then(setData, () => setData(null));
+  }, []);
+  const note = `This month · counted since ${MEMBERS_SINCE}`;
+  if (data === null) return null;
+  return (
+    <>
+      <Panel title="Signed-in members (beta)" note={`Active members, each counted once a day / month · since ${MEMBERS_SINCE}`}>
+        {data === undefined ? <p className="an-empty">Counting members…</p> : (
+          <>
+            <dl className="an-library an-members">
+              <div><dt>Accounts created</dt><dd>{fmt(data.created)}</dd></div>
+              <div><dt>Active today</dt><dd>{fmt(data.today)}</dd></div>
+              <div><dt>Active this month</dt><dd>{fmt(data.thisMonth)}</dd></div>
+            </dl>
+            <h4 className="an-subhead">By batch</h4>
+            {data.batches.length ? <BarList title="Members by batch" rows={data.batches} unit="members" limit={5} /> : <p className="an-empty">No batches set yet this month.</p>}
+          </>
+        )}
+      </Panel>
+      <Panel title="Members by college" note={note}>
+        {data === undefined ? <p className="an-empty">Counting members…</p>
+          : data.colleges.length ? <BarList title="Members by college" rows={data.colleges} unit="members" limit={5} />
+          : <p className="an-empty">No colleges set yet this month.</p>}
+      </Panel>
+    </>
   );
 }
 
