@@ -28,11 +28,5 @@
       "destination": "/electives/net-technologies",
       "permanent": true
     }
-  ],
-  "rewrites": [
-    {
-      "source": "/((?!api/).*)",
-      "destination": "/404"
-    }
   ]
 }
