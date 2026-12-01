@@ -78,10 +78,9 @@
 .an-bar-track { grid-column: 2 / -1; height: 6px; border-radius: 4px; background: var(--c-f6f7f2); overflow: hidden; }
 .an-bar-fill { display: block; height: 100%; border-radius: 4px; background: var(--an-cat-1); }
 .an-bars li:first-child .an-bar-track { height: 8px; }
-.an-bars-more { display: block; margin: 6px 0 0 28px; padding: 3px 0; border: 0; background: none; color: #b8860b; font: 600 12.5px 'DM Sans', sans-serif; text-decoration: underline dotted; text-underline-offset: 3px; cursor: pointer; }
-.an-bars-more:hover { color: var(--c-0b1f1a); text-decoration-style: solid; }
-:root[data-theme="dark"] .an-bars-more { color: #f0c34a; }
-:root[data-theme="dark"] .an-bars-more:hover { color: #fff; }
+.an-bars-more { display: block; margin: 6px 0 0 28px; padding: 3px 0; border: 0; background: none; color: var(--c-1d3f35); font: 600 12.5px 'DM Sans', sans-serif; text-decoration: underline dotted; text-underline-offset: 3px; cursor: pointer; }
+.an-bars-more:hover { color: #b8860b; text-decoration-style: solid; }
+:root[data-theme="dark"] .an-bars-more:hover { color: #f0c34a; }
 
 /* Device shares */
 .an-share { display: grid; gap: 14px; }
