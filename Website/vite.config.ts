@@ -11,7 +11,7 @@ export default defineConfig(({ mode }) => {
   const env = { ...process.env, ...loadEnv(mode, process.cwd(), '') };
 
   return {
-    // Set BASE_PATH=/BECE_Notes/ when deploying to https://<user>.github.io/BECE_Notes/
+    // Set BASE_PATH=/BECE-Vault/ when deploying to https://<user>.github.io/BECE-Vault/
     base: env.BASE_PATH || '/',
     plugins: [
       react(),
@@ -25,7 +25,7 @@ export default defineConfig(({ mode }) => {
       notesPlugin({
         // The notes live next to this Website folder, in the repository root.
         repoRoot: fileURLToPath(new URL('..', import.meta.url)),
-        repo: env.NOTES_REPO || 'adhikari-arpan/BECE_Notes',
+        repo: env.NOTES_REPO || 'adhikari-arpan/BECE-Vault',
         branch: env.NOTES_BRANCH || 'main',
         fileBaseUrl: env.NOTES_FILE_BASE_URL || undefined,
       }),

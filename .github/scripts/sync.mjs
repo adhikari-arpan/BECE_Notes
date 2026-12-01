@@ -2,7 +2,7 @@
 /**
  * Keeps the two repositories in step:
  *   - BECE_Notes-originals (private): the clean files. The owner pushes here.
- *   - BECE_Notes (public): the same content, with every PDF and image watermarked.
+ *   - BECE-Vault (public): the same content, with every PDF and image watermarked.
  *
  * Commands (run by the workflows in .github/workflows):
  *   publish  <originals> <public> <before> <after>   replay new private commits onto the public repo, stamped

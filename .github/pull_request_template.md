@@ -2,7 +2,7 @@
 Title format: <Prefix>: <Semester> – <Subject> – <what>
 Prefixes: Notes: | Questions: | UI: | feat:
 Example:  Notes: Semester 3 – Database Management System – Unit 3 & 4
-Full guide: https://github.com/adhikari-arpan/BECE_Notes/blob/main/CONTRIBUTING.md
+Full guide: https://github.com/adhikari-arpan/BECE-Vault/blob/main/CONTRIBUTING.md
 -->
 
 ## Summary

@@ -18,7 +18,7 @@ const libraryFiles = [...allFiles, ...pastQuestionCollections.flatMap((c) => c.f
 const updatedDates = libraryFiles.map((f) => (f.updated ? Date.parse(f.updated) : NaN)).filter((d) => !Number.isNaN(d));
 const lastUpdate = updatedDates.length ? new Date(Math.max(...updatedDates)) : null;
 const changedThisMonth = updatedDates.filter((d) => Date.now() - d < 30 * 24 * 60 * 60 * 1000).length;
-const REPO_URL = 'https://github.com/adhikari-arpan/BECE_Notes';
+const REPO_URL = 'https://github.com/adhikari-arpan/BECE-Vault';
 
 export function AboutView() {
   return (

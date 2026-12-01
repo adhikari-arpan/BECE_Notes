@@ -22,10 +22,10 @@ Subject names, codes and credits come from `src/content/notes.ts`, where each co
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `NOTES_REPO` | `adhikari-arpan/BECE_Notes` | GitHub repo used for production file links |
+| `NOTES_REPO` | `adhikari-arpan/BECE-Vault` | GitHub repo used for production file links |
 | `NOTES_BRANCH` | `main` | Branch used for production file links |
 | `NOTES_FILE_BASE_URL` | GitHub raw/LFS URLs | Serve files from somewhere else instead |
-| `BASE_PATH` | `/` | Set to `/BECE_Notes/` for GitHub Pages project sites |
+| `BASE_PATH` | `/` | Set to `/BECE-Vault/` for GitHub Pages project sites |
 
 "Last updated" dates come from `git log`, so CI builds should check out full history (e.g. `fetch-depth: 0` in `actions/checkout`).
 

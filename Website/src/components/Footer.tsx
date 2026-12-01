@@ -7,7 +7,7 @@ import { semesterPath, semesters } from '@/content/notes';
 import { Link } from '@/components/Link';
 
 const CONTACT_EMAIL = 'adhikariarpan2063@gmail.com';
-const REPO_URL = 'https://github.com/adhikari-arpan/BECE_Notes';
+const REPO_URL = 'https://github.com/adhikari-arpan/BECE-Vault';
 
 export function Footer() {
   const { visitors, pageViews } = useSiteStats();
@@ -72,7 +72,7 @@ export function Footer() {
           <span>
             Made for students, by students. Original notes:{' '}
             <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noreferrer license">CC BY-NC-SA 4.0</a> · Code:{' '}
-            <a href="https://github.com/adhikari-arpan/BECE_Notes/blob/main/Website/LICENSE" target="_blank" rel="noreferrer license">MIT</a>.
+            <a href="https://github.com/adhikari-arpan/BECE-Vault/blob/main/Website/LICENSE" target="_blank" rel="noreferrer license">MIT</a>.
             Other materials belong to their creators.
           </span>
         </div>

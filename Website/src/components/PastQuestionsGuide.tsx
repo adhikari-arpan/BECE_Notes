@@ -4,7 +4,7 @@ import { PAST_QUESTIONS_FOLDER, type Semester } from '@/content/notes';
 import type { PastQuestionSubject } from '@/content/pastQuestions';
 import './PastQuestionsGuide.css';
 
-const REPO_URL = 'https://github.com/adhikari-arpan/BECE_Notes';
+const REPO_URL = 'https://github.com/adhikari-arpan/BECE-Vault';
 
 /**
  * How to add papers to a semester's Past Question Collection: the folder for each subject, the file

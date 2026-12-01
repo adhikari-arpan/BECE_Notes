@@ -18,7 +18,7 @@ concurrency:
 jobs:
   checks:
     name: Site checks
-    if: github.repository == 'adhikari-arpan/BECE_Notes'
+    if: github.repository == 'adhikari-arpan/BECE-Vault'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:

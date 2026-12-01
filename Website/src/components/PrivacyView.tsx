@@ -179,7 +179,7 @@ export function PrivacyView() {
             <h3><FileUp size={18} /> Sending a past paper</h3>
             <p>
               When you <Link to="/send-paper">send a paper</Link>, the file, the subject and exam, and the name and college you type
-              (all optional except the paper) go into a public pull request on <a href="https://github.com/adhikari-arpan/BECE_Notes" target="_blank" rel="noreferrer">GitHub</a> for
+              (all optional except the paper) go into a public pull request on <a href="https://github.com/adhikari-arpan/BECE-Vault" target="_blank" rel="noreferrer">GitHub</a> for
               review, and your name is credited with the paper. If you add an email address, it’s used only for two emails about that
               paper (“received” and “it’s live”), sent through <a href="https://resend.com" target="_blank" rel="noreferrer">Resend</a>. The address is stored
               only in encrypted form, never shown, and not used for anything else.

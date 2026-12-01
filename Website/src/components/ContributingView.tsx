@@ -9,7 +9,7 @@ import guide from '../../../CONTRIBUTING.md?raw';
 import './MarkdownViewer.css';
 import './ContributingView.css';
 
-const REPO_URL = 'https://github.com/adhikari-arpan/BECE_Notes';
+const REPO_URL = 'https://github.com/adhikari-arpan/BECE-Vault';
 
 /** Papers collected so far, shown on the "Send a past paper" card. */
 const paperCount = pastQuestionCollections.reduce((n, c) => n + c.files.length, 0);

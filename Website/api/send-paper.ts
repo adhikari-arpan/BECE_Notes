@@ -13,7 +13,7 @@
  * NOTIFY_KEY can open; it isn't kept anywhere else.
  *
  * Vercel environment variables:
- *   GITHUB_CONTRIB_TOKEN  fine-grained token for adhikari-arpan/BECE_Notes: "Contents" and "Pull requests" read and write
+ *   GITHUB_CONTRIB_TOKEN  fine-grained token for adhikari-arpan/BECE-Vault: "Contents" and "Pull requests" read and write
  *   RESEND_API_KEY        Resend API key (emails); without it no emails are sent
  *   NOTIFY_KEY            32 random bytes, base64: the same value as the GitHub secret of that name
  *   MAIL_FROM             optional, default "BECE Vault <papers@notes.arpanadhikari7.com.np>"
@@ -23,7 +23,7 @@
  */
 import { createCipheriv, randomBytes } from 'node:crypto';
 
-const REPO = 'adhikari-arpan/BECE_Notes';
+const REPO = 'adhikari-arpan/BECE-Vault';
 const SITE = 'https://notes.arpanadhikari7.com.np';
 const MAIL_FROM = process.env.MAIL_FROM || 'BECE Vault <papers@notes.arpanadhikari7.com.np>';
 const ROOT = 'Past Question Collection';

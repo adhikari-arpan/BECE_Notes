@@ -13,7 +13,7 @@ concurrency:
 
 jobs:
   sync:
-    if: github.repository == 'adhikari-arpan/BECE_Notes' && github.event.head_commit.committer.email != '362016803+bece-vault-bot@users.noreply.github.com' && github.event.head_commit.committer.email != 'bot@notes.arpanadhikari7.com.np'
+    if: github.repository == 'adhikari-arpan/BECE-Vault' && github.event.head_commit.committer.email != '362016803+bece-vault-bot@users.noreply.github.com' && github.event.head_commit.committer.email != 'bot@notes.arpanadhikari7.com.np'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

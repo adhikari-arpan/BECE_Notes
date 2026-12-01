@@ -3,7 +3,7 @@
 Thank you for helping Pokhara University BE Computer Engineering students study better! 🙏
 
 - 🌐 **Website:** [notes.arpanadhikari7.com.np](https://notes.arpanadhikari7.com.np/)
-- 📦 **Repository:** [github.com/adhikari-arpan/BECE_Notes](https://github.com/adhikari-arpan/BECE_Notes)
+- 📦 **Repository:** [github.com/adhikari-arpan/BECE-Vault](https://github.com/adhikari-arpan/BECE-Vault)
 - 📬 **Questions:** [adhikariarpan2063@gmail.com](mailto:adhikariarpan2063@gmail.com)
 
 ---
@@ -225,11 +225,11 @@ One or two lines on what this pull request adds.
 Open a pull request titled `feat: Add <your name> to contributors`:
 
 1. 🖼️ **Your photo** (optional; your initials are shown without one)
-   - Upload it to [`Website/public/images/contributors/`](https://github.com/adhikari-arpan/BECE_Notes/tree/main/Website/public/images/contributors)
+   - Upload it to [`Website/public/images/contributors/`](https://github.com/adhikari-arpan/BECE-Vault/tree/main/Website/public/images/contributors)
    - Name it `firstname-lastname.jpg`, lowercase with hyphens, e.g. `sita-sharma.jpg`
    - Square, at least 400 × 400 px, under 300 KB
 2. 📝 **Your details**
-   - Open [`Website/src/content/contributors.ts`](https://github.com/adhikari-arpan/BECE_Notes/blob/main/Website/src/content/contributors.ts)
+   - Open [`Website/src/content/contributors.ts`](https://github.com/adhikari-arpan/BECE-Vault/blob/main/Website/src/content/contributors.ts)
    - Find the section marked **`CONTRIBUTORS: ADD YOURSELF HERE`**, copy its template, remove the `//` and fill it in.
    - Add your **GitHub username** as `github`. Files uploaded on GitHub are recorded under your GitHub account, not
      the name you type, so this is how the files you've added are **counted automatically**. You never update numbers yourself.
@@ -245,7 +245,7 @@ Open a pull request titled `feat: Add <your name> to contributors`:
 
 ## 7. Contributing to the website
 
-- The website lives in [`Website/`](https://github.com/adhikari-arpan/BECE_Notes/tree/main/Website) (React + TypeScript + Vite).
+- The website lives in [`Website/`](https://github.com/adhikari-arpan/BECE-Vault/tree/main/Website) (React + TypeScript + Vite).
 - **Run it locally:**
 
 ```bash
@@ -272,9 +272,9 @@ npm run build
   - the material is **yours**, or you have the **owner's permission** to share it;
   - your original content is shared under **[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)**, like the rest of the notes;
   - **BECE Vault may host, display and distribute it** on this repository and its website, including advertising-supported pages that help cover hosting costs.
-- Website code contributions are licensed under the **[MIT License](https://github.com/adhikari-arpan/BECE_Notes/blob/main/Website/LICENSE)**.
+- Website code contributions are licensed under the **[MIT License](https://github.com/adhikari-arpan/BECE-Vault/blob/main/Website/LICENSE)**.
 - Material made by someone else stays theirs. Name them in your pull request so they get credit.
-- Full details: [LICENSE](https://github.com/adhikari-arpan/BECE_Notes/blob/main/LICENSE).
+- Full details: [LICENSE](https://github.com/adhikari-arpan/BECE-Vault/blob/main/LICENSE).
 
 ## 9. Code of conduct
 

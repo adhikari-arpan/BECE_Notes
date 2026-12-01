@@ -1,13 +1,12 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import { createPortal } from 'react-dom';
-import { ArrowRight, BookOpen, Check, Code2, Copy, Database, ExternalLink, FileStack, Mail, RefreshCw, ShieldCheck, TrendingDown, TrendingUp, X } from 'lucide-react';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { ArrowRight, BookOpen, Check, Code2, Copy, Database, ExternalLink, FileStack, Mail, RefreshCw, ShieldCheck, TrendingDown, TrendingUp } from 'lucide-react';
 import { PageHero } from '@/components/PageHero';
 import { CountUp } from '@/components/CountUp';
 import { Loader } from '@/components/Loader';
 import { DownloadPitch } from '@/components/DownloadPitch';
 import { Link } from '@/components/Link';
-import { DB_HOST, loadAnalytics, loadHelpfulness, loadTopPagesToday, type HelpRow, nepalToday, rawCounterUrl, type AnalyticsData, type DayCount, type Row } from '@/content/analytics';
-import { BREAKDOWNS_SINCE, COUNTING_SINCE, COUNTRIES_SINCE, PAGES_DAILY_SINCE } from '@/content/visits';
+import { DB_HOST, loadAnalytics, loadHelpfulness, type HelpRow, nepalToday, rawCounterUrl, type AnalyticsData, type DayCount, type Row } from '@/content/analytics';
+import { BREAKDOWNS_SINCE, COUNTING_SINCE, COUNTRIES_SINCE } from '@/content/visits';
 import { SITE_LIBRARY } from '@/content/sponsor';
 import './AnalyticsView.css';
 
@@ -130,28 +129,28 @@ function Dashboard({ data, loading, onRefresh }: { data: AnalyticsData; loading:
       <DailyChart daily={daily} />
 
       <div className="an-grid">
-        {/* Two columns, in pairs: today, then what people read, then who they are and how they find the site. */}
-        <TopPagesToday />
-        <HelpfulFiles />
-        <Panel title="Most-read subjects" note={`Subject page visits · since ${BREAKDOWNS_SINCE}`}>
-          <BarList title="Most-read subjects" rows={data.subjects} unit="page visits" limit={5} />
-        </Panel>
+        {/* Two columns: what people read on the left, who they are on the right. */}
         <Panel title="Where visits go" note={`Page visits by part of the site · since ${BREAKDOWNS_SINCE}`}>
-          <BarList title="Where visits go" rows={data.sections} unit="page visits" limit={5} />
+          <BarList rows={data.sections} unit="page visits" />
         </Panel>
         <Panel title="Countries" note={`Visitors · since ${COUNTRIES_SINCE}`}>
-          <BarList title="Countries" rows={data.countries} unit="visitors" limit={5} />
+          <BarList rows={data.countries} unit="visitors" limit={8} />
+        </Panel>
+        <Panel title="Most-read subjects" note={`Subject page visits · since ${BREAKDOWNS_SINCE}`}>
+          <BarList rows={data.subjects.map((s) => ({ ...s, label: `${s.label} · ${s.semester}` }))} unit="page visits" limit={8} />
         </Panel>
         <Panel title="How people find the site" note={`Visitors by source · since ${BREAKDOWNS_SINCE}`}>
-          <BarList title="How people find the site" rows={data.sources} unit="visitors" limit={5} />
-        </Panel>
-        <Panel title="Devices" note={`Visitors · since ${BREAKDOWNS_SINCE}`}>
-          <ShareBar rows={data.devices} unit="visitors" />
+          <BarList rows={data.sources} unit="visitors" limit={8} />
         </Panel>
         <Panel title="Busiest days of the week" note="Average visitors per weekday">
           <WeekdayChart daily={daily} />
         </Panel>
+        <Panel title="Devices" note={`Visitors · since ${BREAKDOWNS_SINCE}`}>
+          <ShareBar rows={data.devices} unit="visitors" />
+        </Panel>
       </div>
+
+      <HelpfulFiles />
 
       {/* For sponsors: what's on the site and who it's for */}
       <div className="an-grid an-grid-bottom">
@@ -234,80 +233,25 @@ function Panel({ title, note, wide, children }: { title: string; note?: string; 
 const Empty = () => <p className="an-empty">Collecting data. Check back in a few days.</p>;
 
 /** Ranked horizontal bars, largest first, with the value and share as text (the bar only repeats it). */
-function BarList({ rows, unit, limit, title }: { rows: Row[]; unit: string; limit?: number; title?: string }) {
-  const [open, setOpen] = useState(false);
+function BarList({ rows, unit, limit }: { rows: Row[]; unit: string; limit?: number }) {
   const shown = rows.filter((r) => r.value > 0);
   if (!shown.length) return <Empty />;
-  const hidden = limit ? shown.slice(limit).length : 0;
-  return (
-    <>
-      <Bars rows={hidden ? shown.slice(0, limit) : shown} all={shown} unit={unit} />
-      {hidden > 0 && (
-        <button className="an-bars-more" onClick={() => setOpen(true)} aria-haspopup="dialog">
-          + {hidden} more {hidden === 1 ? 'row' : 'rows'}
-        </button>
-      )}
-      {open && (
-        <RowsDialog title={title ?? 'All rows'} sub={`${shown.length} rows · ${fmt(shown.reduce((t, r) => t + r.value, 0))} ${unit}`} onClose={() => setOpen(false)}>
-          <Bars rows={shown} all={shown} unit={unit} />
-        </RowsDialog>
-      )}
-    </>
-  );
-}
-
-/** The bars themselves; shares and bar lengths are measured against `all`, so a short list matches the full one. */
-function Bars({ rows, all, unit }: { rows: Row[]; all: Row[]; unit: string }) {
-  const total = all.reduce((t, r) => t + r.value, 0);
-  const max = all[0].value;
+  const total = shown.reduce((t, r) => t + r.value, 0);
+  const max = shown[0].value;
+  const list = limit ? shown.slice(0, limit) : shown;
+  const rest = limit ? shown.slice(limit).reduce((t, r) => t + r.value, 0) : 0;
   return (
     <ol className="an-bars">
-      {rows.map((r, i) => (
+      {list.map((r, i) => (
         <li key={r.key} title={`${r.label}: ${fmt(r.value)} ${unit} (${pct(r.value, total)}%)`}>
           <span className="an-bar-rank">{i + 1}</span>
-          <span className="an-bar-label">{r.icon && <img className="an-bar-flag" src={r.icon} alt="" width={20} height={15} loading="lazy" />}{r.label}</span>
+          <span className="an-bar-label">{r.label}</span>
           <span className="an-bar-value">{fmt(r.value)} <small>{pct(r.value, total)}%</small></span>
           <span className="an-bar-track"><span className="an-bar-fill" style={{ width: `${Math.max(2, (r.value / max) * 100)}%` }} /></span>
         </li>
       ))}
+      {rest > 0 && <li className="an-bars-rest">+ {fmt(rest)} more from other rows</li>}
     </ol>
-  );
-}
-
-/** Every row of one list in a popup ("+ N more rows"). Esc, the close button or a click outside closes it. */
-function RowsDialog({ title, sub, onClose, children }: { title: string; sub: string; onClose: () => void; children: ReactNode }) {
-  const dialog = useRef<HTMLDivElement>(null);
-  const onCloseRef = useRef(onClose);
-  onCloseRef.current = onClose;
-  useEffect(() => {
-    const prev = document.activeElement as HTMLElement | null;
-    dialog.current?.focus();
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onCloseRef.current();
-    document.addEventListener('keydown', onKey);
-    // Lock the page behind, padded by the scrollbar's width so it doesn't shift sideways.
-    const { body } = document;
-    const before = { overflow: body.style.overflow, paddingRight: body.style.paddingRight };
-    const scrollbar = window.innerWidth - document.documentElement.clientWidth;
-    body.style.overflow = 'hidden';
-    if (scrollbar > 0) body.style.paddingRight = `${scrollbar}px`;
-    return () => {
-      document.removeEventListener('keydown', onKey);
-      body.style.overflow = before.overflow;
-      body.style.paddingRight = before.paddingRight;
-      prev?.focus({ preventScroll: true });
-    };
-  }, []);
-  return createPortal(
-    <div className="an-dialog-backdrop" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="an-dialog" role="dialog" aria-modal="true" aria-labelledby="an-dialog-title" tabIndex={-1} ref={dialog}>
-        <div className="an-dialog-head">
-          <div><h3 id="an-dialog-title">{title}</h3><span>{sub}</span></div>
-          <button className="an-dialog-close" onClick={onClose} aria-label="Close"><X size={17} /></button>
-        </div>
-        <div className="an-dialog-body">{children}</div>
-      </div>
-    </div>,
-    document.body,
   );
 }
 
@@ -470,7 +414,7 @@ function DailyChart({ daily }: { daily: DayCount[] }) {
   );
 }
 
-const REPO = 'https://github.com/adhikari-arpan/BECE_Notes/blob/main/Website/src/content';
+const REPO = 'https://github.com/adhikari-arpan/BECE-Vault/blob/main/Website/src/content';
 
 /** How anyone (e.g. a sponsor) can check these numbers without trusting this page. */
 function Verify() {
@@ -539,57 +483,26 @@ function CopySummary({ data, avgDaily }: { data: AnalyticsData; avgDaily: number
   return <button className="an-btn" onClick={copy}>{copied ? <Check size={14} /> : <Copy size={14} />} {copied ? 'Copied' : 'Copy summary'}</button>;
 }
 
-/** Today's most visited pages (Nepal time). Loads on its own: it reads one counter per page. */
-function TopPagesToday() {
-  const [rows, setRows] = useState<Row[] | null>(null);
-  useEffect(() => {
-    loadTopPagesToday().then(setRows, () => setRows([]));
-  }, []);
-  return (
-    <Panel title="Most visited pages today" note={`Page visits today, Nepal time · counted since ${PAGES_DAILY_SINCE}`}>
-      {rows === null ? (
-        <p className="an-empty">Counting today’s visits…</p>
-      ) : rows.length ? (
-        <BarList title="Most visited pages today" rows={rows} unit="page visits" limit={5} />
-      ) : (
-        <p className="an-empty">No page visits counted yet today.</p>
-      )}
-    </Panel>
-  );
-}
-
 /** "Was this helpful?" votes, best first. Loads on its own, after the rest of the page. */
 function HelpfulFiles() {
   const [rows, setRows] = useState<HelpRow[] | null>(null);
-  const [open, setOpen] = useState(false);
   useEffect(() => {
     loadHelpfulness().then(setRows, () => setRows([]));
   }, []);
-  const list = (items: HelpRow[]) => (
-    <ol className="an-bars an-help">
-      {items.map((r, i) => (
-        <li key={r.path} title={r.path}>
-          <span className="an-bar-rank">{i + 1}</span>
-          <span className="an-bar-label">{r.name.replace(/\.[a-z0-9]+$/i, '')} <small>{r.where}</small></span>
-          <span className="an-bar-value">👍 {r.up} <small>👎 {r.down}</small></span>
-        </li>
-      ))}
-    </ol>
-  );
   return (
     <Panel title="Most helpful files" note="“Was this helpful?” votes on notes and past papers">
       {rows === null ? (
         <p className="an-empty">Counting votes…</p>
       ) : rows.length ? (
-        <>
-          {list(rows.slice(0, 5))}
-          {rows.length > 5 && (
-            <button className="an-bars-more" onClick={() => setOpen(true)} aria-haspopup="dialog">
-              + {rows.length - 5} more {rows.length - 5 === 1 ? 'row' : 'rows'}
-            </button>
-          )}
-          {open && <RowsDialog title="Most helpful files" sub={`${rows.length} files with votes`} onClose={() => setOpen(false)}>{list(rows)}</RowsDialog>}
-        </>
+        <ol className="an-bars an-help">
+          {rows.slice(0, 15).map((r, i) => (
+            <li key={r.path} title={r.path}>
+              <span className="an-bar-rank">{i + 1}</span>
+              <span className="an-bar-label">{r.name.replace(/\.[a-z0-9]+$/i, '')} <small>{r.where}</small></span>
+              <span className="an-bar-value">👍 {r.up} <small>👎 {r.down}</small></span>
+            </li>
+          ))}
+        </ol>
       ) : (
         <p className="an-empty">No votes yet. They'll appear here as students rate files.</p>
       )}

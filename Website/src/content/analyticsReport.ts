@@ -17,7 +17,7 @@ const A4 = { width: 595.28, height: 841.89 };
 const M = 46;
 const W = A4.width - M * 2;
 const CONTACT_EMAIL = 'adhikariarpan2063@gmail.com';
-const REPO_URL = 'https://github.com/adhikari-arpan/BECE_Notes';
+const REPO_URL = 'https://github.com/adhikari-arpan/BECE-Vault';
 
 export interface PitchLibrary { files: number; papers: number; subjects: number; contributors: number }
 

@@ -26,7 +26,7 @@ jobs:
             Website
       - uses: actions/checkout@v4
         with:
-          repository: adhikari-arpan/BECE_Notes
+          repository: adhikari-arpan/BECE-Vault
           token: ${{ secrets.SYNC_TOKEN }}
           path: public
           fetch-depth: 1
