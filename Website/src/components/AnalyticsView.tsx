@@ -5,8 +5,8 @@ import { CountUp } from '@/components/CountUp';
 import { Loader } from '@/components/Loader';
 import { DownloadPitch } from '@/components/DownloadPitch';
 import { Link } from '@/components/Link';
-import { DB_HOST, loadAnalytics, loadHelpfulness, type HelpRow, nepalToday, rawCounterUrl, type AnalyticsData, type DayCount, type Row } from '@/content/analytics';
-import { BREAKDOWNS_SINCE, COUNTING_SINCE, COUNTRIES_SINCE } from '@/content/visits';
+import { DB_HOST, loadAnalytics, loadHelpfulness, loadTopPagesToday, type HelpRow, nepalToday, rawCounterUrl, type AnalyticsData, type DayCount, type Row } from '@/content/analytics';
+import { BREAKDOWNS_SINCE, COUNTING_SINCE, COUNTRIES_SINCE, PAGES_DAILY_SINCE } from '@/content/visits';
 import { SITE_LIBRARY } from '@/content/sponsor';
 import './AnalyticsView.css';
 
@@ -130,6 +130,7 @@ function Dashboard({ data, loading, onRefresh }: { data: AnalyticsData; loading:
 
       <div className="an-grid">
         {/* Two columns: what people read on the left, who they are on the right. */}
+        <TopPagesToday />
         <Panel title="Where visits go" note={`Page visits by part of the site · since ${BREAKDOWNS_SINCE}`}>
           <BarList rows={data.sections} unit="page visits" />
         </Panel>
@@ -481,6 +482,25 @@ function CopySummary({ data, avgDaily }: { data: AnalyticsData; avgDaily: number
     });
   };
   return <button className="an-btn" onClick={copy}>{copied ? <Check size={14} /> : <Copy size={14} />} {copied ? 'Copied' : 'Copy summary'}</button>;
+}
+
+/** Today's most visited pages (Nepal time). Loads on its own: it reads one counter per page. */
+function TopPagesToday() {
+  const [rows, setRows] = useState<Row[] | null>(null);
+  useEffect(() => {
+    loadTopPagesToday().then(setRows, () => setRows([]));
+  }, []);
+  return (
+    <Panel wide title="Most visited pages today" note={`Page visits today, Nepal time · counted since ${PAGES_DAILY_SINCE}`}>
+      {rows === null ? (
+        <p className="an-empty">Counting today’s visits…</p>
+      ) : rows.length ? (
+        <BarList rows={rows} unit="page visits" limit={8} />
+      ) : (
+        <p className="an-empty">No page visits counted yet today.</p>
+      )}
+    </Panel>
+  );
 }
 
 /** "Was this helpful?" votes, best first. Loads on its own, after the rest of the page. */

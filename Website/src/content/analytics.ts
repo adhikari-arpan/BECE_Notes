@@ -1,5 +1,7 @@
-import { pastQuestionCollections, semesters, type Semester, type Subject } from '@/content/notes';
-import { COUNTRY_CODES, breakdownSite, hash8, helpCounter, type Breakdown } from '@/content/visits';
+import { pastQuestionCollections, pastQuestionFolders, pastQuestionsPath, pastSubjectPath, semesterPath, semesters, subjectPath, type Semester, type Subject } from '@/content/notes';
+import { syllabusPath, syllabusSemesters } from '@/content/curriculum2025';
+import { PU_GUIDE_PATH } from '@/content/puGuide';
+import { COUNTRY_CODES, breakdownSite, hash8, helpCounter, pageDayKey, type Breakdown } from '@/content/visits';
 
 /**
  * Reading side of the visit counters, for the unlisted /analytics page. Every number is one
@@ -202,3 +204,49 @@ export async function loadHelpfulness(): Promise<HelpRow[]> {
   return rows.filter((r) => r.up + r.down > 0).sort((a, b) => b.up - a.up || a.down - b.down);
 }
 
+
+/** Every page of the site that can be visited, with a readable name (for "Most visited pages today"). */
+function sitePages(): { path: string; label: string }[] {
+  const list: { path: string; label: string }[] = [
+    { path: '/', label: 'Home' },
+    { path: '/notes', label: 'Notes overview' },
+    { path: '/past-questions', label: 'Past questions' },
+    { path: '/syllabus', label: 'Syllabus' },
+    { path: '/cgpa-calculator', label: 'CGPA calculator' },
+    { path: PU_GUIDE_PATH, label: 'PU grading system' },
+    { path: '/pokhara-university', label: 'Pokhara University' },
+    { path: '/be-computer-engineering', label: 'BE Computer Engineering' },
+    { path: '/send-paper', label: 'Send a past paper' },
+    { path: '/about', label: 'About' },
+    { path: '/contributors', label: 'Contributors' },
+    { path: '/contributing', label: 'Contribute' },
+    { path: '/feedback', label: 'Feedback' },
+    { path: '/privacy', label: 'Privacy policy' },
+  ];
+  for (const s of syllabusSemesters('2025')) list.push({ path: syllabusPath(s.id), label: `Syllabus · ${s.label}` });
+  for (const sem of semesters) {
+    list.push({ path: semesterPath(sem), label: `${sem.label} notes` });
+    for (const sub of sem.subjects) {
+      if (sub.kind === 'syllabus' || sub.electiveSlot) continue;
+      list.push({ path: subjectPath(sem, sub), label: `${sub.name} · ${sem.label}` });
+    }
+  }
+  for (const c of pastQuestionCollections) {
+    list.push({ path: pastQuestionsPath(c.semester), label: `Past questions · ${c.semester.label}` });
+    for (const f of pastQuestionFolders(c.semester)) {
+      if (f.papers > 0) list.push({ path: pastSubjectPath(c.semester, f.name), label: `${f.name} past questions · ${c.semester.label}` });
+    }
+  }
+  return list;
+}
+
+/**
+ * Today's page visits for every page, most visited first (pages without a visit are left out).
+ * Loaded on its own after the rest of the page: it's one counter per page.
+ */
+export async function loadTopPagesToday(): Promise<Row[]> {
+  if (!DB_URL) return [];
+  const day = nepalToday();
+  const rows = await pool(sitePages(), 16, async (p) => ({ key: p.path, label: p.label, value: await readOr0(breakdownSite('page', pageDayKey(p.path, day)), 'pageviews') }));
+  return rows.filter((r) => r.value > 0).sort((a, b) => b.value - a.value);
+}

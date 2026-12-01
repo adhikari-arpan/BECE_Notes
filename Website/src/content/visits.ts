@@ -20,6 +20,8 @@ import { useSyncExternalStore } from 'react';
  * - for each counted visitor, the kind of device (counters/bece-notes-device-mobile/visitors)
  *   where they came from (counters/bece-notes-source-google/visitors) and their country
  *   (counters/bece-notes-country-np/visitors, from the host's lookup; see api/geo.ts).
+ * - Each page's visits per day, for "Most visited pages today": counters/bece-notes-page-261201-1f0a9c2e/pageviews
+ *   (the date as YYMMDD, then a hash of the address; see pageDayKey).
  * All anonymous: one "+1" per counter, nothing about the person is stored.
  */
 
@@ -56,9 +58,14 @@ const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kathmandu
 const listeners = new Set<() => void>();
 
 /** Kinds of breakdown counters; each value is its own "site" (see breakdownSite). */
-export type Breakdown = 'section' | 'subject' | 'device' | 'source' | 'country' | 'help';
+export type Breakdown = 'section' | 'subject' | 'device' | 'source' | 'country' | 'help' | 'page';
 /** e.g. breakdownSite('section', 'notes') → "bece-notes-section-notes". */
 export const breakdownSite = (kind: Breakdown, key: string) => `${SITE}-${kind}-${key}`;
+
+/** One page's counter for one day: "261201-1f0a9c2e" for /notes on 2026-12-01 (Nepal time). */
+export const pageDayKey = (path: string, day: string) => `${day.replace(/-/g, '').slice(2)}-${hash8(path)}`;
+/** The day the per-page daily counters started. */
+export const PAGES_DAILY_SINCE = '1 December 2026';
 
 /** The day the breakdown counters (sections, subjects, devices, sources) started. */
 export const BREAKDOWNS_SINCE = '29 October 2026';
@@ -277,6 +284,7 @@ export function trackPageView(pageKey: string, section?: string, subject?: strin
   request(PAGE_VIEWS, 'pageViews', 'hit');
   if (section) hitBreakdown('section', section, PAGE_VIEWS);
   if (subject) hitBreakdown('subject', subject, PAGE_VIEWS);
+  hitBreakdown('page', pageDayKey(pageKey, today()), PAGE_VIEWS);
 }
 
 /** Lifetime and today's visitors and page visits; each is null while loading or if unavailable. */
