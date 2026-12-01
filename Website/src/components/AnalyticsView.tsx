@@ -246,7 +246,7 @@ function BarList({ rows, unit, limit }: { rows: Row[]; unit: string; limit?: num
       {list.map((r, i) => (
         <li key={r.key} title={`${r.label}: ${fmt(r.value)} ${unit} (${pct(r.value, total)}%)`}>
           <span className="an-bar-rank">{i + 1}</span>
-          <span className="an-bar-label">{r.label}</span>
+          <span className="an-bar-label">{r.icon && <img className="an-bar-flag" src={r.icon} alt="" width={20} height={15} loading="lazy" />}{r.label}</span>
           <span className="an-bar-value">{fmt(r.value)} <small>{pct(r.value, total)}%</small></span>
           <span className="an-bar-track"><span className="an-bar-fill" style={{ width: `${Math.max(2, (r.value / max) * 100)}%` }} /></span>
         </li>

@@ -80,17 +80,18 @@ export const SOURCES = [
 ] as const;
 
 /** "NP" → 🇳🇵 (two regional-indicator letters). */
-const flag = (code: string) => String.fromCodePoint(...[...code.toUpperCase()].map((c) => 0x1f1e6 + c.charCodeAt(0) - 65));
+/** A small flag image: Windows has no flag emoji (it shows "NP"), so images work everywhere. */
+const flagUrl = (code: string) => `https://flagcdn.com/${code.toLowerCase()}.svg`;
 const regionNames = typeof Intl.DisplayNames === 'function' ? new Intl.DisplayNames(['en'], { type: 'region' }) : null;
 
 /** The countries with their own counter (see visits.ts), plus everything else. */
 export const COUNTRIES = [
-  ...COUNTRY_CODES.map((code) => ({ key: code.toLowerCase(), label: `${flag(code)}  ${regionNames?.of(code) ?? code}` })),
+  ...COUNTRY_CODES.map((code) => ({ key: code.toLowerCase(), label: regionNames?.of(code) ?? code, icon: flagUrl(code) })),
   { key: 'other', label: '🌐  Other countries' },
 ];
 
 export interface DayCount { date: string; visitors: number; pageViews: number }
-export interface Row { key: string; label: string; value: number }
+export interface Row { key: string; label: string; value: number; /** Image shown before the label, e.g. a country flag. */ icon?: string }
 export interface AnalyticsData {
   visitors: number;
   pageViews: number;
@@ -144,8 +145,8 @@ async function pool<T, R>(items: T[], limit: number, fn: (item: T) => Promise<R>
 /** A breakdown counter that can't be read counts as 0, so one bad counter doesn't hide the whole page. */
 const readOr0 = (site: string, counter: string) => read(site, counter).then((v) => v ?? 0, () => 0);
 
-const rows = async (kind: Breakdown, list: readonly { key: string; label: string }[], counter: string): Promise<Row[]> =>
-  (await pool([...list], 12, async (r) => ({ key: r.key, label: r.label, value: await readOr0(breakdownSite(kind, r.key), counter) })))
+const rows = async (kind: Breakdown, list: readonly { key: string; label: string; icon?: string }[], counter: string): Promise<Row[]> =>
+  (await pool([...list], 12, async (r) => ({ key: r.key, label: r.label, icon: r.icon, value: await readOr0(breakdownSite(kind, r.key), counter) })))
     .sort((a, b) => b.value - a.value);
 
 /** Everything the analytics page shows. Always reads the live counters (also in local development). */
