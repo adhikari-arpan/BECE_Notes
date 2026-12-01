@@ -2,6 +2,12 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "cleanUrls": true,
   "trailingSlash": false,
+  "rewrites": [
+    {
+      "source": "/__/auth/:path*",
+      "destination": "https://web-counters.firebaseapp.com/__/auth/:path*"
+    }
+  ],
   "redirects": [
     {
       "source": "/:path*",

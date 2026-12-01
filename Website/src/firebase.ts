@@ -6,7 +6,9 @@
  */
 const firebaseConfig = {
   apiKey: 'AIzaSyD4IpOvft61a6kgoWk7zNiEtl-jMzbDT78',
-  authDomain: 'web-counters.firebaseapp.com',
+  // On the live site, Google's sign-in page goes through our own domain (vercel.json forwards /__/auth/ to
+  // Firebase), so it says "Sign in to notes.arpanadhikari7.com.np" and works where third-party storage is blocked.
+  authDomain: typeof location !== 'undefined' && location.hostname === 'notes.arpanadhikari7.com.np' ? 'notes.arpanadhikari7.com.np' : 'web-counters.firebaseapp.com',
   databaseURL: 'https://web-counters-default-rtdb.asia-southeast1.firebasedatabase.app',
   projectId: 'web-counters',
   storageBucket: 'web-counters.firebasestorage.app',
@@ -15,15 +17,9 @@ const firebaseConfig = {
   measurementId: 'G-NEN3E32N45',
 };
 
-/** The one Firebase app, shared by Analytics and sign-in (see account.ts); its code downloads on first use. */
-export async function firebaseApp() {
-  const { initializeApp, getApps } = await import('firebase/app');
-  return getApps()[0] ?? initializeApp(firebaseConfig);
-}
-
 async function startAnalytics() {
-  const [app, { getAnalytics, isSupported }] = await Promise.all([firebaseApp(), import('firebase/analytics')]);
-  if (await isSupported()) getAnalytics(app);
+  const [{ initializeApp }, { getAnalytics, isSupported }] = await Promise.all([import('firebase/app'), import('firebase/analytics')]);
+  if (await isSupported()) getAnalytics(initializeApp(firebaseConfig));
 }
 
 // Starts on the visitor's first interaction (scroll, tap, key) or 8 s after the page loads, whichever
