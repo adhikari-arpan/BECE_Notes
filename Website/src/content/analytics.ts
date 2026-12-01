@@ -1,5 +1,8 @@
-import { pastQuestionCollections, semesters, type Semester, type Subject } from '@/content/notes';
-import { COUNTRY_CODES, breakdownSite, hash8, helpCounter, type Breakdown } from '@/content/visits';
+import { pastQuestionCollections, pastQuestionFolders, pastQuestionsPath, pastSubjectPath, semesterPath, semesters, subjectPath, type Semester, type Subject } from '@/content/notes';
+import { syllabusPath, syllabusSemesters } from '@/content/curriculum2025';
+import { ASSESSMENTS_FOLDER, PAST_PAPER_SHORT } from '@/content/curriculumData';
+import { PU_GUIDE_PATH } from '@/content/puGuide';
+import { COUNTRY_CODES, breakdownSite, hash8, helpCounter, pageDayKey, type Breakdown } from '@/content/visits';
 
 /**
  * Reading side of the visit counters, for the unlisted /analytics page. Every number is one
@@ -78,17 +81,18 @@ export const SOURCES = [
 ] as const;
 
 /** "NP" → 🇳🇵 (two regional-indicator letters). */
-const flag = (code: string) => String.fromCodePoint(...[...code.toUpperCase()].map((c) => 0x1f1e6 + c.charCodeAt(0) - 65));
+/** A small flag image: Windows has no flag emoji (it shows "NP"), so images work everywhere. */
+const flagUrl = (code: string) => `https://flagcdn.com/${code.toLowerCase()}.svg`;
 const regionNames = typeof Intl.DisplayNames === 'function' ? new Intl.DisplayNames(['en'], { type: 'region' }) : null;
 
 /** The countries with their own counter (see visits.ts), plus everything else. */
 export const COUNTRIES = [
-  ...COUNTRY_CODES.map((code) => ({ key: code.toLowerCase(), label: `${flag(code)}  ${regionNames?.of(code) ?? code}` })),
+  ...COUNTRY_CODES.map((code) => ({ key: code.toLowerCase(), label: regionNames?.of(code) ?? code, icon: flagUrl(code) })),
   { key: 'other', label: '🌐  Other countries' },
 ];
 
 export interface DayCount { date: string; visitors: number; pageViews: number }
-export interface Row { key: string; label: string; value: number }
+export interface Row { key: string; label: string; value: number; /** Image shown before the label, e.g. a country flag. */ icon?: string }
 export interface AnalyticsData {
   visitors: number;
   pageViews: number;
@@ -142,8 +146,8 @@ async function pool<T, R>(items: T[], limit: number, fn: (item: T) => Promise<R>
 /** A breakdown counter that can't be read counts as 0, so one bad counter doesn't hide the whole page. */
 const readOr0 = (site: string, counter: string) => read(site, counter).then((v) => v ?? 0, () => 0);
 
-const rows = async (kind: Breakdown, list: readonly { key: string; label: string }[], counter: string): Promise<Row[]> =>
-  (await pool([...list], 12, async (r) => ({ key: r.key, label: r.label, value: await readOr0(breakdownSite(kind, r.key), counter) })))
+const rows = async (kind: Breakdown, list: readonly { key: string; label: string; icon?: string }[], counter: string): Promise<Row[]> =>
+  (await pool([...list], 12, async (r) => ({ key: r.key, label: r.label, icon: r.icon, value: await readOr0(breakdownSite(kind, r.key), counter) })))
     .sort((a, b) => b.value - a.value);
 
 /** Everything the analytics page shows. Always reads the live counters (also in local development). */
@@ -151,7 +155,7 @@ export async function loadAnalytics(): Promise<AnalyticsData> {
   if (!DB_URL) throw new Error('VITE_FIREBASE_DB_URL is not set, so there are no counters to read.');
   const days = daysBetween(DAILY_FROM, nepalToday());
   const subjectList = semesters.flatMap((sem) =>
-    sem.subjects.filter((s) => s.kind !== 'syllabus' && !s.electiveSlot).map((s) => ({ key: subjectKey(sem, s), label: s.name, semester: sem.label })),
+    sem.subjects.filter((s) => s.kind !== 'syllabus' && !s.electiveSlot).map((s) => ({ key: subjectKey(sem, s), label: withShort(s.name), semester: sem.label })),
   );
 
   const [visitors, pageViews, dailyRaw, sections, devices, sources, countries, subjects] = await Promise.all([
@@ -191,8 +195,8 @@ export interface HelpRow { path: string; name: string; where: string; up: number
 export async function loadHelpfulness(): Promise<HelpRow[]> {
   if (!DB_URL) return [];
   const files = [
-    ...semesters.flatMap((sem) => sem.subjects.flatMap((sub) => sub.files.map((f) => ({ path: f.id, name: f.name, where: `${sub.name} · ${sem.label}` })))),
-    ...pastQuestionCollections.flatMap((c) => c.files.map((f) => ({ path: f.id, name: f.name, where: `Past paper · ${c.semester.label}` }))),
+    ...semesters.flatMap((sem) => sem.subjects.flatMap((sub) => sub.files.map((f) => ({ path: f.id, name: f.name, where: withShort(sub.name) })))),
+    ...pastQuestionCollections.flatMap((c) => c.files.map((f) => ({ path: f.id, name: f.name, where: f.folder?.startsWith(ASSESSMENTS_FOLDER) ? 'College assessment' : `Past paper · ${withShort(f.folder?.split('/')[0] ?? '')}` }))),
   ];
   const rows = await pool(files, 24, async (f) => {
     const site = helpCounter(f.path);
@@ -202,3 +206,58 @@ export async function loadHelpfulness(): Promise<HelpRow[]> {
   return rows.filter((r) => r.up + r.down > 0).sort((a, b) => b.up - a.up || a.down - b.down);
 }
 
+
+/**
+ * A subject's name with its short form in front, e.g. "C · Programming in C". No semester: a subject can sit in
+ * a different semester in each curriculum. Subjects without a short form keep just their name.
+ */
+export const withShort = (name: string) => {
+  const short = PAST_PAPER_SHORT[name.replace(/&/g, 'and')];
+  return short ? `${short} · ${name}` : name;
+};
+
+/** Every page of the site that can be visited, with a readable name (for "Most visited pages today"). */
+function sitePages(): { path: string; label: string }[] {
+  const list: { path: string; label: string }[] = [
+    { path: '/', label: 'Home' },
+    { path: '/notes', label: 'Notes overview' },
+    { path: '/past-questions', label: 'Past questions' },
+    { path: '/syllabus', label: 'Syllabus' },
+    { path: '/cgpa-calculator', label: 'CGPA calculator' },
+    { path: PU_GUIDE_PATH, label: 'PU grading system' },
+    { path: '/pokhara-university', label: 'Pokhara University' },
+    { path: '/be-computer-engineering', label: 'BE Computer Engineering' },
+    { path: '/send-paper', label: 'Send a past paper' },
+    { path: '/about', label: 'About' },
+    { path: '/contributors', label: 'Contributors' },
+    { path: '/contributing', label: 'Contribute' },
+    { path: '/feedback', label: 'Feedback' },
+    { path: '/privacy', label: 'Privacy policy' },
+  ];
+  for (const s of syllabusSemesters('2025')) list.push({ path: syllabusPath(s.id), label: `Syllabus · ${s.label}` });
+  for (const sem of semesters) {
+    list.push({ path: semesterPath(sem), label: `${sem.label} notes` });
+    for (const sub of sem.subjects) {
+      if (sub.kind === 'syllabus' || sub.electiveSlot) continue;
+      list.push({ path: subjectPath(sem, sub), label: withShort(sub.name) });
+    }
+  }
+  for (const c of pastQuestionCollections) {
+    list.push({ path: pastQuestionsPath(c.semester), label: `Past questions · ${c.semester.label}` });
+    for (const f of pastQuestionFolders(c.semester)) {
+      if (f.papers > 0) list.push({ path: pastSubjectPath(c.semester, f.name), label: `${withShort(f.name)} past questions` });
+    }
+  }
+  return list;
+}
+
+/**
+ * Today's page visits for every page, most visited first (pages without a visit are left out).
+ * Loaded on its own after the rest of the page: it's one counter per page.
+ */
+export async function loadTopPagesToday(): Promise<Row[]> {
+  if (!DB_URL) return [];
+  const day = nepalToday();
+  const rows = await pool(sitePages(), 16, async (p) => ({ key: p.path, label: p.label, value: await readOr0(breakdownSite('page', pageDayKey(p.path, day)), 'pageviews') }));
+  return rows.filter((r) => r.value > 0).sort((a, b) => b.value - a.value);
+}
