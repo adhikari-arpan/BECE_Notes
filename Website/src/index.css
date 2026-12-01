@@ -1536,7 +1536,8 @@ a.home-sendpaper:hover { transform: translateY(-2px); box-shadow: 0 18px 40px rg
   .mobile-menu-toggle[aria-expanded="true"] { border-color: #e8c873; background: #fff4cf; color: #0b1f1a; }
   /* Placed under the top bar (the sticky .topbar is its positioned parent). */
   .mobile-menu-panel { position: absolute; top: calc(100% + 8px); left: 12px; right: 12px; z-index: 72; display: grid; gap: 2px; padding: 8px; border-radius: 16px; border: 1px solid var(--c-dde3dc); background: var(--c-fffdf7); box-shadow: 0 18px 44px rgba(var(--shadow-rgb), .22); animation: mobile-menu-in .2s cubic-bezier(.16, 1, .3, 1); transform-origin: top right; }
-  a.mobile-menu-link { display: flex; align-items: center; gap: 12px; padding: 12px 12px; border-radius: 10px; color: var(--c-0b1f1a); font: 600 14.5px 'DM Sans', sans-serif; text-decoration: none; }
+  a.mobile-menu-link, button.mobile-menu-link { width: 100%; border: 0; background: transparent; cursor: pointer; text-align: left; }
+  a.mobile-menu-link, button.mobile-menu-link { display: flex; align-items: center; gap: 12px; padding: 12px 12px; border-radius: 10px; color: var(--c-0b1f1a); font: 600 14.5px 'DM Sans', sans-serif; text-decoration: none; }
   .mobile-menu-link svg { color: #b8860b; flex-shrink: 0; }
   :root[data-theme="dark"] .mobile-menu-link svg { color: #f0c34a; }
   .mobile-menu-link:hover, .mobile-menu-link:focus-visible { background: var(--c-ebf0e8); outline: none; }
@@ -1546,3 +1547,45 @@ a.home-sendpaper:hover { transform: translateY(-2px); box-shadow: 0 18px 40px rg
 }
 @keyframes mobile-menu-in { from { opacity: 0; transform: translateY(-6px) scale(.98); } }
 @media (prefers-reduced-motion: reduce) { .mobile-menu-panel { animation: none; } }
+
+/* Optional sign-in (beta): AccountButton.tsx, also in the ☰ menu. */
+.beta-badge { display: inline-flex; align-items: center; height: 17px; padding: 0 6px; border-radius: 99px; background: #e6f0ff; color: #2456b3; font: 700 9.5px/1 'DM Sans', sans-serif; letter-spacing: .06em; text-transform: uppercase; vertical-align: middle; }
+:root[data-theme="dark"] .beta-badge { background: rgba(110,160,255,.18); color: #9fc0ff; }
+.account-button { display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 10px 0 12px; border-radius: 99px; border: 1px solid var(--c-dde3dc); background: var(--c-fffdf7); color: var(--c-0b1f1a); font: 600 12.5px 'DM Sans', sans-serif; white-space: nowrap; cursor: pointer; text-decoration: none; transition: border-color .15s, background .15s; }
+.account-button:hover:not(:disabled) { border-color: #e8c873; background: #fff4cf; color: #0b1f1a; }
+.account-button:disabled { opacity: .65; cursor: default; }
+.account-button-in { padding: 0; width: 32px; justify-content: center; overflow: hidden; }
+.app-shell-fixed .account-button { height: 28px; }
+.app-shell-fixed .account-button-in { width: 28px; }
+.account-avatar { display: inline-block; flex-shrink: 0; border-radius: 50%; object-fit: cover; }
+.account-avatar-initial { display: inline-grid; place-items: center; background: #e5a927; color: #0b1f1a; font: 700 13px 'DM Sans', sans-serif; }
+.account-button-in .account-avatar { width: 100%; height: 100%; }
+@media (max-width: 680px) { .top-actions .account-button { display: none; } }
+
+/* ☆ Star on a subject page (FavoriteButton.tsx) and "Your subjects" on the home page (YourSubjects.tsx). */
+.ov-head-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+button.favorite-button { display: inline-flex; align-items: center; gap: 7px; padding: 8px 14px; border-radius: 99px; border: 1px solid var(--c-dde3dc); background: transparent; color: var(--c-1d3f35); font: 600 13px 'DM Sans', sans-serif; cursor: pointer; transition: border-color .15s, background .15s; }
+button.favorite-button:hover:not(:disabled) { border-color: #e8c873; background: var(--c-fffdf0); }
+button.favorite-button svg { color: #b8860b; }
+button.favorite-button.is-on { border-color: #e8c873; background: #fff4cf; color: #0b1f1a; }
+button.favorite-button.is-on svg { color: #d49b12; }
+:root[data-theme="dark"] button.favorite-button.is-on { background: rgba(240,195,74,.16); color: #f0c34a; }
+:root[data-theme="dark"] button.favorite-button svg { color: #f0c34a; }
+button.favorite-button:disabled { opacity: .6; cursor: default; }
+@media (max-width: 560px) { button.favorite-button span { display: none; } button.favorite-button { padding: 8px 10px; } }
+
+.your-subjects { padding-top: 8px; padding-bottom: 8px; }
+.your-subjects-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.your-subjects-head h2 { display: flex; align-items: center; gap: 9px; margin: 0; font: 600 22px 'Playfair Display', serif; color: var(--c-0b1f1a); }
+.your-subjects-head h2 svg { color: #d49b12; }
+a.your-subjects-edit { font: 600 13px 'DM Sans', sans-serif; color: var(--c-4c5b54); text-decoration: underline; text-underline-offset: 3px; }
+.your-subjects-empty { margin: 0; padding: 16px 18px; border-radius: 14px; border: 1px dashed var(--c-dde3dc); color: var(--c-4c5b54); font-size: 14px; }
+.your-subjects-empty b { display: inline-flex; align-items: center; gap: 4px; }
+.your-subjects-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
+a.your-subject { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--c-dde3dc); background: var(--c-fffdf7); color: var(--c-0b1f1a); text-decoration: none; transition: border-color .15s, transform .15s, box-shadow .15s; }
+a.your-subject:hover { border-color: #e8c873; transform: translateY(-1px); box-shadow: 0 8px 20px rgba(var(--shadow-rgb), .08); }
+.your-subject-icon { display: grid; place-items: center; width: 36px; height: 36px; flex-shrink: 0; border-radius: 10px; background: var(--c-ebf0e8); font-size: 18px; }
+.your-subject-text { display: grid; gap: 2px; min-width: 0; flex: 1; }
+.your-subject-text strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 14px 'DM Sans', sans-serif; }
+.your-subject-text span { font: 500 12px 'DM Sans', sans-serif; color: var(--c-5c6b64); }
+.your-subject-go { flex-shrink: 0; color: #b8860b; }

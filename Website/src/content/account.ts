@@ -1,0 +1,282 @@
+import { useSyncExternalStore } from 'react';
+import type { Auth, User } from 'firebase/auth';
+import { firebaseApp } from '@/firebase';
+import { navigate } from '@/content/router';
+
+/**
+ * Optional accounts (beta): Google sign-in through Firebase Authentication, with a small profile at
+ * users/<uid> in the same Realtime Database as the visit counters. Nothing on the site needs an
+ * account; every page stays public.
+ *
+ * Firebase's sign-in code is downloaded only when someone presses "Sign in", or on later visits by
+ * someone who is signed in (remembered by a flag in localStorage), so other visitors download nothing.
+ * The profile is read and written with single REST requests (no live connection), which keeps the
+ * free plan's 100-connection limit out of the way. The database rules let each person read and
+ * write only their own users/<uid> (see Website/README.md).
+ */
+
+const DB_URL = (import.meta.env.VITE_FIREBASE_DB_URL ?? '').replace(/\/+$/, '');
+const FLAG = 'bece-notes:signed-in';
+
+/** Pokhara University colleges that teach BE Computer Engineering. `key` is stored (and counted on /analytics). */
+export const COLLEGES = [
+  { key: 'ncit', name: 'Nepal College of Information Technology (NCIT)', place: 'Balkumari, Lalitpur' },
+  { key: 'cosmos', name: 'Cosmos College of Management and Technology', place: 'Sitapaila, Kathmandu' },
+  { key: 'gces', name: 'Gandaki College of Engineering and Science', place: 'Lamachaur, Pokhara' },
+  { key: 'uesc', name: 'Universal Engineering and Science College', place: 'Chakupat, Lalitpur' },
+  { key: 'nec', name: 'Nepal Engineering College (NEC)', place: 'Changunarayan, Bhaktapur' },
+  { key: 'soe', name: 'School of Engineering, Pokhara University', place: 'Pokhara, Kaski' },
+  { key: 'lec', name: 'Lumbini Engineering College', place: 'Bhalbari, Rupandehi' },
+  { key: 'nast', name: 'National Academy of Science and Technology (Dhangadi Engineering College)', place: 'Dhangadhi, Kailali' },
+  { key: 'rec', name: 'Rapti Engineering College', place: 'Ghorahi, Dang' },
+  { key: 'utc', name: 'United Technical College', place: 'Bharatpur, Chitwan' },
+  { key: 'mbma', name: 'Madan Bhandari Memorial Academy', place: 'Urlabari, Morang' },
+  { key: 'pec', name: 'Pokhara Engineering College', place: 'Phirke, Pokhara' },
+  { key: 'oxford', name: 'Oxford College of Engineering and Management', place: 'Gaindakot, Nawalpur' },
+  { key: 'eec', name: 'Everest Engineering College', place: 'Sanepa, Lalitpur' },
+  { key: 'other', name: 'Other college', place: '' },
+] as const;
+export type CollegeKey = (typeof COLLEGES)[number]['key'];
+export const collegeName = (key: string | undefined, other?: string) =>
+  key === 'other' ? other || 'Other college' : COLLEGES.find((c) => c.key === key)?.name ?? '';
+
+/** Batch = the year (AD) someone started BECE, newest first. */
+const THIS_YEAR = new Date().getFullYear();
+export const BATCHES = Array.from({ length: THIS_YEAR - 2012 + 1 }, (_, i) => THIS_YEAR - i);
+
+export interface Profile {
+  name: string;
+  batch?: number;
+  college?: CollegeKey;
+  /** The college's name when it isn't in the list. */
+  collegeOther?: string;
+  /** Activity marks (members.ts): the last day and month this person was counted as active, and the month their batch/college was counted. */
+  lastActiveDay?: string;
+  lastActiveMonth?: string;
+  countedMonth?: string;
+  /** Starred subjects: subject id → when it was starred. */
+  favorites?: Record<string, number>;
+  createdAt?: number;
+}
+
+export interface AccountUser { uid: string; name: string; email: string; photo: string | null }
+
+export interface AccountState {
+  /** "checking" while a remembered session or a sign-in is being confirmed. */
+  status: 'signed-out' | 'checking' | 'signed-in';
+  user: AccountUser | null;
+  profile: Profile | null;
+  error: string | null;
+}
+
+const readFlag = () => {
+  try {
+    return localStorage.getItem(FLAG) === '1';
+  } catch {
+    return false;
+  }
+};
+const writeFlag = (on: boolean) => {
+  try {
+    if (on) localStorage.setItem(FLAG, '1');
+    else localStorage.removeItem(FLAG);
+  } catch {
+    // Storage blocked: the session is still kept by Firebase, it's just not loaded automatically.
+  }
+};
+
+let state: AccountState = { status: 'signed-out', user: null, profile: null, error: null };
+const listeners = new Set<() => void>();
+function set(next: Partial<AccountState>) {
+  state = { ...state, ...next };
+  listeners.forEach((l) => l());
+}
+
+let authPromise: Promise<Auth> | null = null;
+let current: User | null = null;
+
+/** Loads Firebase Auth once and follows the signed-in user from then on. */
+function loadAuth(): Promise<Auth> {
+  authPromise ??= (async () => {
+    const [app, { getAuth, onAuthStateChanged }] = await Promise.all([firebaseApp(), import('firebase/auth')]);
+    const auth = getAuth(app);
+    onAuthStateChanged(auth, (user) => {
+      current = user;
+      if (!user) {
+        writeFlag(false);
+        set({ status: 'signed-out', user: null, profile: null });
+        return;
+      }
+      writeFlag(true);
+      set({ status: 'checking', user: { uid: user.uid, name: user.displayName ?? '', email: user.email ?? '', photo: user.photoURL }, error: null });
+      void loadProfile(user);
+    });
+    return auth;
+  })();
+  return authPromise;
+}
+
+/** users/<uid>(/path).json, signed with the person's ID token so the database rules know who it is. */
+async function userUrl(user: User, path = '') {
+  return `${DB_URL}/users/${user.uid}${path}.json?auth=${await user.getIdToken()}`;
+}
+
+/** A REST request on the signed-in person's own record. */
+export async function userRequest(method: 'GET' | 'PUT' | 'PATCH' | 'DELETE', path = '', body?: unknown): Promise<unknown> {
+  if (!current) throw new Error('Not signed in.');
+  const res = await fetch(await userUrl(current, path), { method, body: body === undefined ? undefined : JSON.stringify(body) });
+  if (!res.ok) throw new Error(`Couldn't save to your account (HTTP ${res.status}).`);
+  return res.json();
+}
+
+/** Hook for later steps (favourites, activity) to run once the profile is in. */
+const onProfileLoaded: ((profile: Profile, isNew: boolean) => void)[] = [];
+export const afterProfileLoaded = (fn: (profile: Profile, isNew: boolean) => void) => onProfileLoaded.push(fn);
+
+async function loadProfile(user: User) {
+  try {
+    const saved = (await userRequest('GET')) as Profile | null;
+    let profile = saved;
+    const isNew = !saved;
+    if (!profile) {
+      profile = { name: user.displayName ?? '' };
+      await userRequest('PATCH', '', { ...profile, createdAt: { '.sv': 'timestamp' } });
+    }
+    if (current !== user) return;
+    set({ status: 'signed-in', profile });
+    const starring = pendingFavorite !== null;
+    onProfileLoaded.forEach((fn) => fn(profile, isNew));
+    // First sign-in: ask for the rest of the profile (unless they signed in to star a subject: stay there).
+    if (isNew && !starring) navigate('/account');
+  } catch (e) {
+    if (current !== user) return;
+    set({ status: 'signed-in', profile: { name: user.displayName ?? '' }, error: e instanceof Error ? e.message : String(e) });
+  }
+}
+
+/** Opens Google's sign-in window. */
+export async function signIn() {
+  set({ status: 'checking', error: null });
+  try {
+    const auth = await loadAuth();
+    const { GoogleAuthProvider, signInWithPopup, signInWithRedirect } = await import('firebase/auth');
+    const provider = new GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: 'select_account' });
+    try {
+      await signInWithPopup(auth, provider);
+    } catch (e) {
+      const code = (e as { code?: string }).code;
+      // Some in-app browsers block pop-ups: sign in on a full page instead.
+      // The flag makes the page that Google returns to load sign-in and pick up the session.
+      if (code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment') {
+        writeFlag(true);
+        return signInWithRedirect(auth, provider);
+      }
+      throw e;
+    }
+  } catch (e) {
+    const code = (e as { code?: string }).code;
+    const closed = code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request';
+    pendingFavorite = null;
+    set({ status: current ? 'signed-in' : 'signed-out', error: closed ? null : "Couldn't sign in. Please try again." });
+  }
+}
+
+export async function signOut() {
+  const auth = await loadAuth();
+  const { signOut: firebaseSignOut } = await import('firebase/auth');
+  await firebaseSignOut(auth);
+}
+
+/** Deletes the saved profile, then the account itself. */
+export async function deleteAccount() {
+  if (!current) return;
+  const user = current;
+  await userRequest('DELETE');
+  const { deleteUser, GoogleAuthProvider, reauthenticateWithPopup } = await import('firebase/auth');
+  try {
+    await deleteUser(user);
+  } catch (e) {
+    // Deleting needs a recent sign-in: confirm with Google once more, then delete.
+    if ((e as { code?: string }).code !== 'auth/requires-recent-login') throw e;
+    await reauthenticateWithPopup(user, new GoogleAuthProvider());
+    await deleteUser(user);
+  }
+}
+
+export function updateLocalProfile(change: Partial<Profile>) {
+  if (state.profile) set({ profile: { ...state.profile, ...change } });
+}
+
+/** Hook for later steps to run after the profile form is saved. */
+const onProfileSaved: ((profile: Profile) => void)[] = [];
+export const afterProfileSaved = (fn: (profile: Profile) => void) => onProfileSaved.push(fn);
+
+/** Saves name, batch and college (an empty field removes it). */
+export async function saveProfile(change: { name: string; batch: number | null; college: CollegeKey | null; collegeOther: string }) {
+  const body = {
+    name: change.name.trim().slice(0, 100),
+    batch: change.batch,
+    college: change.college,
+    collegeOther: change.college === 'other' && change.collegeOther.trim() ? change.collegeOther.trim().slice(0, 100) : null,
+  };
+  await userRequest('PATCH', '', body); // null deletes a field
+  const profile: Profile = { ...state.profile, name: body.name, batch: body.batch ?? undefined, college: body.college ?? undefined, collegeOther: body.collegeOther ?? undefined };
+  set({ profile });
+  onProfileSaved.forEach((fn) => fn(profile));
+}
+
+/** At most this many starred subjects. */
+export const MAX_FAVORITES = 40;
+/** A subject starred while signed out, saved once sign-in finishes. */
+let pendingFavorite: string | null = null;
+
+export const isFavorite = (profile: Profile | null, subjectId: string) => Boolean(profile?.favorites?.[subjectId]);
+
+/** Stars or un-stars a subject. Signed out: signs in first, then stars it. */
+export async function toggleFavorite(subjectId: string) {
+  if (state.status !== 'signed-in' || !state.profile) {
+    pendingFavorite = subjectId;
+    return signIn();
+  }
+  const favorites = { ...state.profile.favorites };
+  const on = !favorites[subjectId];
+  if (on && Object.keys(favorites).length >= MAX_FAVORITES) {
+    set({ error: `You can star up to ${MAX_FAVORITES} subjects.` });
+    return;
+  }
+  if (on) favorites[subjectId] = Date.now();
+  else delete favorites[subjectId];
+  const before = state.profile.favorites;
+  updateLocalProfile({ favorites }); // shown at once; undone if saving fails
+  try {
+    await userRequest(on ? 'PUT' : 'DELETE', `/favorites/${encodeURIComponent(subjectId)}`, on ? favorites[subjectId] : undefined);
+  } catch (e) {
+    updateLocalProfile({ favorites: before });
+    set({ error: e instanceof Error ? e.message : String(e) });
+  }
+}
+
+afterProfileLoaded((profile) => {
+  const id = pendingFavorite;
+  pendingFavorite = null;
+  if (id && !isFavorite(profile, id)) void toggleFavorite(id);
+});
+
+// Someone who signed in before: confirm their session as the site starts.
+if (typeof window !== 'undefined' && DB_URL && readFlag()) {
+  state = { ...state, status: 'checking' };
+  void loadAuth();
+}
+
+export function useAccount(): AccountState {
+  return useSyncExternalStore(
+    (listener) => {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+    () => state,
+  );
+}
+
+export const accountsEnabled = Boolean(DB_URL);

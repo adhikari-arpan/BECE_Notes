@@ -283,6 +283,13 @@ function buildPages(data: AppData, opts: PrerenderOptions): Page[] {
     body: `<main><h1>Site analytics</h1><p>Loading live visit numbers…</p></main>`,
   });
   pages.push({
+    route: '/account',
+    title: `Your Account | ${opts.siteName}`,
+    description: `Optional sign-in for ${opts.siteName}: save your subjects. Every note stays free without an account.`,
+    index: false,
+    body: `<main><h1>Your account</h1><p>Checking your sign-in…</p></main>`,
+  });
+  pages.push({
     route: '/sponsor',
     title: `Sponsor ${opts.siteName}`,
     description: `Sponsorship spots and tiers on ${opts.siteName}, the notes library for Pokhara University BE Computer Engineering students.`,

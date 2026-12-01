@@ -246,3 +246,7 @@ a.an-sponsor-mail:hover { text-decoration: underline; }
 @keyframes an-dialog-fade { from { opacity: 0; } }
 @keyframes an-dialog-pop { from { opacity: 0; transform: translateY(12px) scale(.97); } }
 @media (prefers-reduced-motion: reduce) { .an-dialog-backdrop, .an-dialog { animation: none; } }
+
+/* Signed-in members (beta) */
+.an-members { margin-bottom: 14px; }
+.an-subhead { margin: 0 0 8px; font: 600 12px 'DM Mono', monospace; letter-spacing: .1em; text-transform: uppercase; color: var(--an-muted, var(--c-5c6b64)); }

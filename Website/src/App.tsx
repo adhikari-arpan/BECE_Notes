@@ -13,6 +13,8 @@ import { Logo } from '@/components/Logo';
 import { Link } from '@/components/Link';
 import { SiteSearch } from '@/components/SiteSearch';
 import { MobileMenu } from '@/components/MobileMenu';
+import { AccountButton } from '@/components/AccountButton';
+import '@/content/members';
 import { useLocation } from '@/content/router';
 import { trackPageView } from '@/content/visits';
 import { sectionFor, subjectKey } from '@/content/analytics';
@@ -36,6 +38,7 @@ const FeedbackView = lazy(() => import('@/components/FeedbackView').then((m) => 
 const SendPaperView = lazy(() => import('@/components/SendPaperView').then((m) => ({ default: m.SendPaperView })));
 const SponsorView = lazy(() => import('@/components/SponsorView').then((m) => ({ default: m.SponsorView })));
 const AnalyticsView = lazy(() => import('@/components/AnalyticsView').then((m) => ({ default: m.AnalyticsView })));
+const AccountView = lazy(() => import('@/components/AccountView').then((m) => ({ default: m.AccountView })));
 const SyllabusView = lazy(() => import('@/components/SyllabusView').then((m) => ({ default: m.SyllabusView })));
 
 /** "Semester 1 (I)" / "Semester 1": people search with digits, the curriculum uses Roman numerals. */
@@ -57,6 +60,7 @@ let defaultDescription = '';
  *   /past-questions/semester-1/calculus-i  one subject's past papers
  *   /analytics                         live visit numbers; unlisted (linked nowhere, noindex)
  *   /sponsor                           sponsor spots and tiers; unlisted like /analytics (they link to each other)
+ *   /account                           optional sign-in (beta) and the person's profile; noindex
  *   /semester-1, /electives, ...      a semester (or collection)
  *   /semester-1/programming-in-c      a subject; ?file=<path in subject> opens a specific file
  */
@@ -64,7 +68,7 @@ function App() {
   const { pathname, params } = useLocation();
   const [first, second, third] = pathname.split('/').filter(Boolean);
 
-  const staticPage = !second && (first === 'about' || first === 'contributors' || first === 'contributing' || first === 'send-paper' || first === 'privacy' || first === 'feedback' || first === 'notes' || first === 'past-questions' || first === 'pokhara-university' || first === 'be-computer-engineering' || first === 'cgpa-calculator' || first === 'pu-grading-system' || first === 'syllabus' || first === 'analytics' || first === 'sponsor') ? first : null;
+  const staticPage = !second && (first === 'about' || first === 'contributors' || first === 'contributing' || first === 'send-paper' || first === 'privacy' || first === 'feedback' || first === 'notes' || first === 'past-questions' || first === 'pokhara-university' || first === 'be-computer-engineering' || first === 'cgpa-calculator' || first === 'pu-grading-system' || first === 'syllabus' || first === 'analytics' || first === 'sponsor' || first === 'account') ? first : null;
   // /syllabus/semester-N
   const syllabusSemester = first === 'syllabus' && second ? semesters2025.find((s) => `semester-${s.id}` === second) : undefined;
   // /past-questions/semester-N
@@ -137,12 +141,12 @@ function App() {
     const url = `${SITE_URL}${pathname === '/' ? '/' : pathname}`;
     document.querySelector('link[rel="canonical"]')?.setAttribute('href', url);
     document.querySelector('meta[property="og:url"]')?.setAttribute('content', url);
-    document.querySelector('meta[name="robots"]')?.setAttribute('content', page === 'not-found' ? 'noindex, follow' : page === 'analytics' || page === 'sponsor' ? 'noindex, nofollow' : 'index, follow');
+    document.querySelector('meta[name="robots"]')?.setAttribute('content', page === 'not-found' ? 'noindex, follow' : page === 'analytics' || page === 'sponsor' || page === 'account' ? 'noindex, nofollow' : 'index, follow');
   }, [pathname, page]);
 
   // A title per page, for browser tabs, bookmarks and search results.
   useEffect(() => {
-    const titles: Record<string, string> = { about: 'About', contributors: 'Contributors', contributing: 'Contribute', 'send-paper': 'Send a Past Paper', privacy: 'Privacy Policy', feedback: 'Website Feedback', 'past-questions': 'Past Questions — Pokhara University BE Computer Engineering', 'pokhara-university': 'Pokhara University (PU) — About', 'be-computer-engineering': 'BE Computer Engineering (BECE) at Pokhara University — About', notes: 'Semester-Wise Notes — Pokhara University BE Computer Engineering', 'cgpa-calculator': 'CGPA Calculator — Pokhara University BECE', 'pu-grading-system': PU_GUIDE_TITLE, syllabus: 'BE Computer Engineering Syllabus — Pokhara University', analytics: 'Site Analytics', sponsor: 'Sponsor BECE Vault' };
+    const titles: Record<string, string> = { about: 'About', contributors: 'Contributors', contributing: 'Contribute', 'send-paper': 'Send a Past Paper', privacy: 'Privacy Policy', feedback: 'Website Feedback', 'past-questions': 'Past Questions — Pokhara University BE Computer Engineering', 'pokhara-university': 'Pokhara University (PU) — About', 'be-computer-engineering': 'BE Computer Engineering (BECE) at Pokhara University — About', notes: 'Semester-Wise Notes — Pokhara University BE Computer Engineering', 'cgpa-calculator': 'CGPA Calculator — Pokhara University BECE', 'pu-grading-system': PU_GUIDE_TITLE, syllabus: 'BE Computer Engineering Syllabus — Pokhara University', analytics: 'Site Analytics', sponsor: 'Sponsor BECE Vault', account: 'Your Account' };
     document.title = page === 'home' ? SITE_TITLE
       : staticPage ? `${titles[staticPage]} | BECE Vault`
       : syllabusSemester ? `${syllabusSemester.label} Syllabus — PU BE Computer Engineering | BECE Vault`
@@ -170,6 +174,7 @@ function App() {
             {!page.startsWith('past-questions') && <Link to="/past-questions" className="text-button">Past Questions</Link>}
             {!page.startsWith('syllabus') && <Link to="/syllabus" className="text-button">Syllabus</Link>}
             {page !== 'cgpa-calculator' && <Link to="/cgpa-calculator" className="text-button">CGPA Calculator</Link>}
+            <AccountButton />
             <ChiyaButton />
             <ThemeToggle />
           </nav>
@@ -200,6 +205,7 @@ function App() {
         {page === 'syllabus' && <SyllabusView />}
         {page === 'analytics' && <AnalyticsView />}
         {page === 'sponsor' && <SponsorView />}
+        {page === 'account' && <AccountView />}
         {page === 'syllabus-semester' && <SyllabusView semesterId={syllabusSemester!.id} />}
         {page === 'not-found' && <NotFoundView />}
         </Suspense>

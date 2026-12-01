@@ -29,6 +29,7 @@ import { Link } from '@/components/Link';
 import { ShareButton } from '@/components/ShareButton';
 import { contributors } from '@/content/contributors';
 import { SITE_FAQS } from '@/content/siteFaq';
+import { YourSubjects } from '@/components/YourSubjects';
 
 const courseSemesters = semesters.filter((s) => /^\d+$/.test(s.id));
 const subjectsWithNotes = semesters.flatMap((s) => s.subjects).filter((s) => !isSyllabus(s) && s.files.length > 0).length;
@@ -86,6 +87,8 @@ export function HomeView() {
           </div>
         </div>
       </section>
+
+      <YourSubjects />
 
       <section className="semester-section section-wrap">
         <div className="section-heading">

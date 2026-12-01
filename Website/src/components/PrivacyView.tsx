@@ -4,7 +4,7 @@ import { PageHero } from '@/components/PageHero';
 import { openCookieSettings } from '@/content/consent';
 
 const CONTACT_EMAIL = 'adhikariarpan2063@gmail.com';
-const EFFECTIVE_DATE = 'October 13, 2026';
+const EFFECTIVE_DATE = 'December 1, 2026';
 
 export function PrivacyView() {
   return (
@@ -22,7 +22,8 @@ export function PrivacyView() {
           <div className="content-page-section">
             <p className="content-page-lead">
               BECE Vault (notes.arpanadhikari7.com.np) is a free study-notes website. You don't need an account, and we
-              don't ask for your name, email or any other personal details to use it.
+              don't ask for your name, email or any other personal details to use it. Signing in is optional (see
+              “Optional account” below).
             </p>
             <p>
               This page explains what little information is collected when you visit, why, and the choices you have.
@@ -43,6 +44,27 @@ export function PrivacyView() {
               double-counting, your browser remembers the time it was last counted. “Was this helpful?” votes on files are counted the
               same anonymous way, and your browser remembers which files you voted on so each file gets one vote from you. Visit counting always runs and is not
               affected by your cookie choice.
+            </p>
+          </div>
+
+          <div className="content-page-section">
+            <h3><Users size={18} /> Optional account (beta)</h3>
+            <p>
+              You can sign in with your Google account to star subjects and show them on the home page. Sign-in is handled by
+              Firebase Authentication (a Google service); we never see your Google password. If you sign in, we store, in
+              the same Firebase database:
+            </p>
+            <ul>
+              <li><ShieldCheck size={16} /> Your name and email address and your Google profile picture link, as Google gives them</li>
+              <li><ShieldCheck size={16} /> Your batch and college, if you choose to add them</li>
+              <li><ShieldCheck size={16} /> The subjects you star, and the last day and month you used the site while signed in</li>
+            </ul>
+            <p>
+              Only you can read your profile; the database rules block everyone else. For the site's statistics we count
+              signed-in members anonymously: how many accounts exist, how many members were active each day and month, and
+              how many per batch and college. These counts are plain “+1” numbers with no name or account attached. You can
+              delete your account any time on the <Link to="/account">account page</Link>, which removes your profile and
+              your sign-in.
             </p>
           </div>
 

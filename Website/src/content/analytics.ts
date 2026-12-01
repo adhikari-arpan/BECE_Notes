@@ -2,6 +2,8 @@ import { pastQuestionCollections, pastQuestionFolders, pastQuestionsPath, pastSu
 import { syllabusPath, syllabusSemesters } from '@/content/curriculum2025';
 import { ASSESSMENTS_FOLDER, PAST_PAPER_SHORT } from '@/content/curriculumData';
 import { PU_GUIDE_PATH } from '@/content/puGuide';
+import { BATCHES, COLLEGES } from '@/content/account';
+import { memberSite } from '@/content/members';
 import { COUNTRY_CODES, breakdownSite, hash8, helpCounter, pageDayKey, type Breakdown } from '@/content/visits';
 
 /**
@@ -260,4 +262,34 @@ export async function loadTopPagesToday(): Promise<Row[]> {
   const day = nepalToday();
   const rows = await pool(sitePages(), 16, async (p) => ({ key: p.path, label: p.label, value: await readOr0(breakdownSite('page', pageDayKey(p.path, day)), 'pageviews') }));
   return rows.filter((r) => r.value > 0).sort((a, b) => b.value - a.value);
+}
+
+export interface MembersData {
+  created: number;
+  today: number;
+  thisMonth: number;
+  /** Active members per day, last 14 days, oldest first. */
+  daily: { date: string; value: number }[];
+  /** This month's active members by batch and by college, largest first (empty ones left out). */
+  batches: Row[];
+  colleges: Row[];
+}
+
+/** Signed-in member counts (see members.ts). Loaded on its own, after the rest of the page. */
+export async function loadMembers(): Promise<MembersData | null> {
+  if (!DB_URL) return null;
+  const day = nepalToday();
+  const month = day.slice(0, 7);
+  const start = new Date(`${day}T00:00:00Z`);
+  start.setUTCDate(start.getUTCDate() - 13);
+  const days = daysBetween(start.toISOString().slice(0, 10), day);
+  const [created, thisMonth, daily, batches, colleges] = await Promise.all([
+    readOr0(memberSite.all, 'created'),
+    readOr0(memberSite.month(month), 'active'),
+    pool(days, 14, async (date) => ({ date, value: await readOr0(memberSite.day(date), 'active') })),
+    pool(BATCHES, 12, async (y) => ({ key: String(y), label: `Batch ${y}`, value: await readOr0(memberSite.batch(month, y), 'active') })),
+    pool([...COLLEGES], 12, async (c) => ({ key: c.key, label: c.name, value: await readOr0(memberSite.college(month, c.key), 'active') })),
+  ]);
+  const nonZero = (rows: Row[]) => rows.filter((r) => r.value > 0).sort((a, b) => b.value - a.value);
+  return { created, today: daily[daily.length - 1]?.value ?? 0, thisMonth, daily, batches: nonZero(batches), colleges: nonZero(colleges) };
 }
