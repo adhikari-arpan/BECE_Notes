@@ -235,12 +235,14 @@ const Empty = () => <p className="an-empty">Collecting data. Check back in a few
 
 /** Ranked horizontal bars, largest first, with the value and share as text (the bar only repeats it). */
 function BarList({ rows, unit, limit }: { rows: Row[]; unit: string; limit?: number }) {
+  const [expanded, setExpanded] = useState(false);
   const shown = rows.filter((r) => r.value > 0);
   if (!shown.length) return <Empty />;
   const total = shown.reduce((t, r) => t + r.value, 0);
   const max = shown[0].value;
-  const list = limit ? shown.slice(0, limit) : shown;
-  const rest = limit ? shown.slice(limit).reduce((t, r) => t + r.value, 0) : 0;
+  const hidden = limit ? shown.slice(limit) : [];
+  const list = hidden.length && !expanded ? shown.slice(0, limit) : shown;
+  const rest = hidden.reduce((t, r) => t + r.value, 0);
   return (
     <ol className="an-bars">
       {list.map((r, i) => (
@@ -251,7 +253,13 @@ function BarList({ rows, unit, limit }: { rows: Row[]; unit: string; limit?: num
           <span className="an-bar-track"><span className="an-bar-fill" style={{ width: `${Math.max(2, (r.value / max) * 100)}%` }} /></span>
         </li>
       ))}
-      {rest > 0 && <li className="an-bars-rest">+ {fmt(rest)} more from other rows</li>}
+      {hidden.length > 0 && (
+        <li className="an-bars-rest">
+          <button className="an-bars-more" onClick={() => setExpanded((e) => !e)} aria-expanded={expanded}>
+            {expanded ? 'Show fewer' : `+ ${hidden.length} more ${hidden.length === 1 ? 'row' : 'rows'} (${fmt(rest)} ${unit})`}
+          </button>
+        </li>
+      )}
     </ol>
   );
 }
