@@ -15,9 +15,15 @@ const firebaseConfig = {
   measurementId: 'G-NEN3E32N45',
 };
 
+/** The one Firebase app, shared by Analytics and sign-in (see account.ts); its code downloads on first use. */
+export async function firebaseApp() {
+  const { initializeApp, getApps } = await import('firebase/app');
+  return getApps()[0] ?? initializeApp(firebaseConfig);
+}
+
 async function startAnalytics() {
-  const [{ initializeApp }, { getAnalytics, isSupported }] = await Promise.all([import('firebase/app'), import('firebase/analytics')]);
-  if (await isSupported()) getAnalytics(initializeApp(firebaseConfig));
+  const [app, { getAnalytics, isSupported }] = await Promise.all([firebaseApp(), import('firebase/analytics')]);
+  if (await isSupported()) getAnalytics(app);
 }
 
 // Starts on the visitor's first interaction (scroll, tap, key) or 8 s after the page loads, whichever

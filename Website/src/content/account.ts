@@ -1,0 +1,189 @@
+import { useSyncExternalStore } from 'react';
+import type { Auth, User } from 'firebase/auth';
+import { firebaseApp } from '@/firebase';
+import { navigate } from '@/content/router';
+
+/**
+ * Optional accounts (beta): Google sign-in through Firebase Authentication, with a small profile at
+ * users/<uid> in the same Realtime Database as the visit counters. Nothing on the site needs an
+ * account; every page stays public.
+ *
+ * Firebase's sign-in code is downloaded only when someone presses "Sign in", or on later visits by
+ * someone who is signed in (remembered by a flag in localStorage), so other visitors download nothing.
+ * The profile is read and written with single REST requests (no live connection), which keeps the
+ * free plan's 100-connection limit out of the way. The database rules let each person read and
+ * write only their own users/<uid> (see Website/README.md).
+ */
+
+const DB_URL = (import.meta.env.VITE_FIREBASE_DB_URL ?? '').replace(/\/+$/, '');
+const FLAG = 'bece-notes:signed-in';
+
+export interface Profile {
+  name: string;
+  createdAt?: number;
+}
+
+export interface AccountUser { uid: string; name: string; email: string; photo: string | null }
+
+export interface AccountState {
+  /** "checking" while a remembered session or a sign-in is being confirmed. */
+  status: 'signed-out' | 'checking' | 'signed-in';
+  user: AccountUser | null;
+  profile: Profile | null;
+  error: string | null;
+}
+
+const readFlag = () => {
+  try {
+    return localStorage.getItem(FLAG) === '1';
+  } catch {
+    return false;
+  }
+};
+const writeFlag = (on: boolean) => {
+  try {
+    if (on) localStorage.setItem(FLAG, '1');
+    else localStorage.removeItem(FLAG);
+  } catch {
+    // Storage blocked: the session is still kept by Firebase, it's just not loaded automatically.
+  }
+};
+
+let state: AccountState = { status: 'signed-out', user: null, profile: null, error: null };
+const listeners = new Set<() => void>();
+function set(next: Partial<AccountState>) {
+  state = { ...state, ...next };
+  listeners.forEach((l) => l());
+}
+
+let authPromise: Promise<Auth> | null = null;
+let current: User | null = null;
+
+/** Loads Firebase Auth once and follows the signed-in user from then on. */
+function loadAuth(): Promise<Auth> {
+  authPromise ??= (async () => {
+    const [app, { getAuth, onAuthStateChanged }] = await Promise.all([firebaseApp(), import('firebase/auth')]);
+    const auth = getAuth(app);
+    onAuthStateChanged(auth, (user) => {
+      current = user;
+      if (!user) {
+        writeFlag(false);
+        set({ status: 'signed-out', user: null, profile: null });
+        return;
+      }
+      writeFlag(true);
+      set({ status: 'checking', user: { uid: user.uid, name: user.displayName ?? '', email: user.email ?? '', photo: user.photoURL }, error: null });
+      void loadProfile(user);
+    });
+    return auth;
+  })();
+  return authPromise;
+}
+
+/** users/<uid>(/path).json, signed with the person's ID token so the database rules know who it is. */
+async function userUrl(user: User, path = '') {
+  return `${DB_URL}/users/${user.uid}${path}.json?auth=${await user.getIdToken()}`;
+}
+
+/** A REST request on the signed-in person's own record. */
+export async function userRequest(method: 'GET' | 'PUT' | 'PATCH' | 'DELETE', path = '', body?: unknown): Promise<unknown> {
+  if (!current) throw new Error('Not signed in.');
+  const res = await fetch(await userUrl(current, path), { method, body: body === undefined ? undefined : JSON.stringify(body) });
+  if (!res.ok) throw new Error(`Couldn't save to your account (HTTP ${res.status}).`);
+  return res.json();
+}
+
+/** Hook for later steps (favourites, activity) to run once the profile is in. */
+const onProfileLoaded: ((profile: Profile, isNew: boolean) => void)[] = [];
+export const afterProfileLoaded = (fn: (profile: Profile, isNew: boolean) => void) => onProfileLoaded.push(fn);
+
+async function loadProfile(user: User) {
+  try {
+    const saved = (await userRequest('GET')) as Profile | null;
+    let profile = saved;
+    const isNew = !saved;
+    if (!profile) {
+      profile = { name: user.displayName ?? '' };
+      await userRequest('PATCH', '', { ...profile, createdAt: { '.sv': 'timestamp' } });
+    }
+    if (current !== user) return;
+    set({ status: 'signed-in', profile });
+    onProfileLoaded.forEach((fn) => fn(profile, isNew));
+    // First sign-in: ask for the rest of the profile.
+    if (isNew) navigate('/account');
+  } catch (e) {
+    if (current !== user) return;
+    set({ status: 'signed-in', profile: { name: user.displayName ?? '' }, error: e instanceof Error ? e.message : String(e) });
+  }
+}
+
+/** Opens Google's sign-in window. */
+export async function signIn() {
+  set({ status: 'checking', error: null });
+  try {
+    const auth = await loadAuth();
+    const { GoogleAuthProvider, signInWithPopup, signInWithRedirect } = await import('firebase/auth');
+    const provider = new GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: 'select_account' });
+    try {
+      await signInWithPopup(auth, provider);
+    } catch (e) {
+      const code = (e as { code?: string }).code;
+      // Some in-app browsers block pop-ups: sign in on a full page instead.
+      // The flag makes the page that Google returns to load sign-in and pick up the session.
+      if (code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment') {
+        writeFlag(true);
+        return signInWithRedirect(auth, provider);
+      }
+      throw e;
+    }
+  } catch (e) {
+    const code = (e as { code?: string }).code;
+    const closed = code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request';
+    set({ status: current ? 'signed-in' : 'signed-out', error: closed ? null : "Couldn't sign in. Please try again." });
+  }
+}
+
+export async function signOut() {
+  const auth = await loadAuth();
+  const { signOut: firebaseSignOut } = await import('firebase/auth');
+  await firebaseSignOut(auth);
+}
+
+/** Deletes the saved profile, then the account itself. */
+export async function deleteAccount() {
+  if (!current) return;
+  const user = current;
+  await userRequest('DELETE');
+  const { deleteUser, GoogleAuthProvider, reauthenticateWithPopup } = await import('firebase/auth');
+  try {
+    await deleteUser(user);
+  } catch (e) {
+    // Deleting needs a recent sign-in: confirm with Google once more, then delete.
+    if ((e as { code?: string }).code !== 'auth/requires-recent-login') throw e;
+    await reauthenticateWithPopup(user, new GoogleAuthProvider());
+    await deleteUser(user);
+  }
+}
+
+export function updateLocalProfile(change: Partial<Profile>) {
+  if (state.profile) set({ profile: { ...state.profile, ...change } });
+}
+
+// Someone who signed in before: confirm their session as the site starts.
+if (typeof window !== 'undefined' && DB_URL && readFlag()) {
+  state = { ...state, status: 'checking' };
+  void loadAuth();
+}
+
+export function useAccount(): AccountState {
+  return useSyncExternalStore(
+    (listener) => {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+    () => state,
+  );
+}
+
+export const accountsEnabled = Boolean(DB_URL);

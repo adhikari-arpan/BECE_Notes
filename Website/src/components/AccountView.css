@@ -1,0 +1,37 @@
+/* /account (AccountView.tsx). */
+.account-page { display: grid; gap: 16px; max-width: 640px; margin: 0 auto; padding-bottom: 56px; }
+.account-card { padding: 22px 24px; border-radius: 18px; border: 1px solid var(--c-dde3dc); background: var(--c-fffdf7); box-shadow: 0 10px 30px rgba(var(--shadow-rgb), .06); }
+.account-card h2, .account-card h3 { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; font: 600 22px 'Playfair Display', serif; color: var(--c-0b1f1a); }
+.account-card h3 { font-size: 18px; }
+.account-card p { margin: 0 0 12px; font-size: 14px; line-height: 1.6; color: var(--c-4c5b54); }
+.account-loading { display: grid; place-items: center; padding: 40px 0; }
+
+.account-perks { display: grid; gap: 8px; margin: 0 0 20px; padding: 0; list-style: none; }
+.account-perks li { display: flex; align-items: flex-start; gap: 10px; font-size: 14px; line-height: 1.5; color: var(--c-4c5b54); }
+.account-perks svg { flex-shrink: 0; margin-top: 2px; color: #2f8f5b; }
+
+.account-google { display: inline-flex; align-items: center; gap: 10px; height: 44px; padding: 0 20px; border: 0; border-radius: 12px; background: #0b1f1a; color: #f8f4e9; font: 700 14px 'DM Sans', sans-serif; cursor: pointer; transition: transform .15s, box-shadow .15s; }
+.account-google:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 8px 20px rgba(11,31,26,.22); }
+:root[data-theme="dark"] .account-google { background: #f0c34a; color: #0b1f1a; }
+.account-google:disabled { opacity: .6; cursor: default; }
+.account-note { margin: 16px 0 0; font-size: 13px; color: var(--c-5c6b64); }
+.account-note a { color: inherit; text-decoration: underline; }
+.account-error { margin: 12px 0 0 !important; color: #c0392b !important; font-size: 13.5px !important; }
+
+.account-who { display: flex; align-items: center; gap: 16px; }
+.account-who-text { display: grid; gap: 3px; min-width: 0; flex: 1; }
+.account-who-text strong { display: flex; align-items: center; gap: 8px; font: 700 17px 'DM Sans', sans-serif; color: var(--c-0b1f1a); }
+.account-who-text span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13.5px; color: var(--c-5c6b64); }
+.account-secondary { display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--c-dde3dc); background: transparent; color: var(--c-0b1f1a); font: 600 13px 'DM Sans', sans-serif; cursor: pointer; white-space: nowrap; }
+.account-secondary:hover { border-color: #e8c873; background: #fff4cf; color: #0b1f1a; }
+
+.account-danger { border-color: rgba(192,57,43,.25); }
+.account-delete { display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 14px; border-radius: 10px; border: 1px solid rgba(192,57,43,.4); background: transparent; color: #c0392b; font: 600 13px 'DM Sans', sans-serif; cursor: pointer; }
+.account-delete:hover:not(:disabled) { background: rgba(192,57,43,.08); }
+.account-delete:disabled { opacity: .6; cursor: default; }
+
+@media (max-width: 560px) {
+  .account-card { padding: 18px 16px; }
+  .account-who { flex-wrap: wrap; }
+  .account-who .account-secondary { width: 100%; justify-content: center; }
+}
