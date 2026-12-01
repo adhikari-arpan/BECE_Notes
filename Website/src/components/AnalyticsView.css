@@ -2,14 +2,15 @@
  * /analytics: live visit numbers. Chart colors (validated for light and dark, colorblind-safe):
  *   1 gold (daily bars, main series) · 2 green (7-day average) · 3 blue (third device).
  */
-.an-page {
+/* The popup (.an-dialog-backdrop) sits outside .an-page, so it gets the same colours. */
+.an-page, .an-dialog-backdrop {
   --an-cat-1: #b8860b; --an-cat-2: #1e8a5f; --an-cat-3: #3a6cc8;
   --an-grid: var(--c-e3e6de); --an-area: rgba(184, 134, 11, .14);
-  padding: 6px 0 70px; display: grid; gap: 18px;
 }
-:root[data-theme="dark"] .an-page { --an-cat-1: #c08a1c; --an-cat-2: #3f9a78; --an-cat-3: #6b8fd0; --an-area: rgba(192, 138, 28, .2); }
+.an-page { padding: 6px 0 70px; display: grid; gap: 18px; }
+:root[data-theme="dark"] :is(.an-page, .an-dialog-backdrop) { --an-cat-1: #c08a1c; --an-cat-2: #3f9a78; --an-cat-3: #6b8fd0; --an-area: rgba(192, 138, 28, .2); }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .an-page { --an-cat-1: #c08a1c; --an-cat-2: #3f9a78; --an-cat-3: #6b8fd0; --an-area: rgba(192, 138, 28, .2); }
+  :root:not([data-theme="light"]) :is(.an-page, .an-dialog-backdrop) { --an-cat-1: #c08a1c; --an-cat-2: #3f9a78; --an-cat-3: #6b8fd0; --an-area: rgba(192, 138, 28, .2); }
 }
 
 .an-loading { display: grid; place-items: center; min-height: 280px; }
