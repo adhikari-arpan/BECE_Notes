@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useState, type ReactNode } from 'react';
-import { ArrowRight, BookOpen, Check, Code2, Copy, Database, ExternalLink, FileStack, Mail, RefreshCw, ShieldCheck, TrendingDown, TrendingUp } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
+import { ArrowRight, BookOpen, Check, Code2, Copy, Database, ExternalLink, FileStack, Mail, RefreshCw, ShieldCheck, TrendingDown, TrendingUp, X } from 'lucide-react';
 import { PageHero } from '@/components/PageHero';
 import { CountUp } from '@/components/CountUp';
 import { Loader } from '@/components/Loader';
@@ -132,16 +133,16 @@ function Dashboard({ data, loading, onRefresh }: { data: AnalyticsData; loading:
         {/* Two columns: what people read on the left, who they are on the right. */}
         <TopPagesToday />
         <Panel title="Where visits go" note={`Page visits by part of the site · since ${BREAKDOWNS_SINCE}`}>
-          <BarList rows={data.sections} unit="page visits" />
+          <BarList title="Where visits go" rows={data.sections} unit="page visits" />
         </Panel>
         <Panel title="Countries" note={`Visitors · since ${COUNTRIES_SINCE}`}>
-          <BarList rows={data.countries} unit="visitors" limit={5} />
+          <BarList title="Countries" rows={data.countries} unit="visitors" limit={5} />
         </Panel>
         <Panel title="Most-read subjects" note={`Subject page visits · since ${BREAKDOWNS_SINCE}`}>
-          <BarList rows={data.subjects.map((s) => ({ ...s, label: `${s.label} · ${s.semester}` }))} unit="page visits" limit={8} />
+          <BarList title="Most-read subjects" rows={data.subjects.map((s) => ({ ...s, label: `${s.label} · ${s.semester}` }))} unit="page visits" limit={8} />
         </Panel>
         <Panel title="How people find the site" note={`Visitors by source · since ${BREAKDOWNS_SINCE}`}>
-          <BarList rows={data.sources} unit="visitors" limit={8} />
+          <BarList title="How people find the site" rows={data.sources} unit="visitors" limit={8} />
         </Panel>
         <Panel title="Busiest days of the week" note="Average visitors per weekday">
           <WeekdayChart daily={daily} />
@@ -234,17 +235,31 @@ function Panel({ title, note, wide, children }: { title: string; note?: string; 
 const Empty = () => <p className="an-empty">Collecting data. Check back in a few days.</p>;
 
 /** Ranked horizontal bars, largest first, with the value and share as text (the bar only repeats it). */
-function BarList({ rows, unit, limit }: { rows: Row[]; unit: string; limit?: number }) {
-  const [expanded, setExpanded] = useState(false);
+function BarList({ rows, unit, limit, title }: { rows: Row[]; unit: string; limit?: number; title?: string }) {
+  const [open, setOpen] = useState(false);
   const shown = rows.filter((r) => r.value > 0);
   if (!shown.length) return <Empty />;
-  const total = shown.reduce((t, r) => t + r.value, 0);
-  const max = shown[0].value;
-  const hidden = limit ? shown.slice(limit) : [];
-  const list = hidden.length && !expanded ? shown.slice(0, limit) : shown;
+  const hidden = limit ? shown.slice(limit).length : 0;
+  return (
+    <>
+      <Bars rows={hidden ? shown.slice(0, limit) : shown} all={shown} unit={unit} />
+      {hidden > 0 && (
+        <button className="an-bars-more" onClick={() => setOpen(true)} aria-haspopup="dialog">
+          + {hidden} more {hidden === 1 ? 'row' : 'rows'}
+        </button>
+      )}
+      {open && <RowsDialog title={title ?? 'All rows'} rows={shown} unit={unit} onClose={() => setOpen(false)} />}
+    </>
+  );
+}
+
+/** The bars themselves; shares and bar lengths are measured against `all`, so a short list matches the full one. */
+function Bars({ rows, all, unit }: { rows: Row[]; all: Row[]; unit: string }) {
+  const total = all.reduce((t, r) => t + r.value, 0);
+  const max = all[0].value;
   return (
     <ol className="an-bars">
-      {list.map((r, i) => (
+      {rows.map((r, i) => (
         <li key={r.key} title={`${r.label}: ${fmt(r.value)} ${unit} (${pct(r.value, total)}%)`}>
           <span className="an-bar-rank">{i + 1}</span>
           <span className="an-bar-label">{r.icon && <img className="an-bar-flag" src={r.icon} alt="" width={20} height={15} loading="lazy" />}{r.label}</span>
@@ -252,14 +267,44 @@ function BarList({ rows, unit, limit }: { rows: Row[]; unit: string; limit?: num
           <span className="an-bar-track"><span className="an-bar-fill" style={{ width: `${Math.max(2, (r.value / max) * 100)}%` }} /></span>
         </li>
       ))}
-      {hidden.length > 0 && (
-        <li className="an-bars-rest">
-          <button className="an-bars-more" onClick={() => setExpanded((e) => !e)} aria-expanded={expanded}>
-            {expanded ? 'Show fewer' : `+ ${hidden.length} more ${hidden.length === 1 ? 'row' : 'rows'}`}
-          </button>
-        </li>
-      )}
     </ol>
+  );
+}
+
+/** Every row of one list in a popup ("+ N more rows"). Esc, the close button or a click outside closes it. */
+function RowsDialog({ title, rows, unit, onClose }: { title: string; rows: Row[]; unit: string; onClose: () => void }) {
+  const dialog = useRef<HTMLDivElement>(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+  useEffect(() => {
+    const prev = document.activeElement as HTMLElement | null;
+    dialog.current?.focus();
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onCloseRef.current();
+    document.addEventListener('keydown', onKey);
+    // Lock the page behind, padded by the scrollbar's width so it doesn't shift sideways.
+    const { body } = document;
+    const before = { overflow: body.style.overflow, paddingRight: body.style.paddingRight };
+    const scrollbar = window.innerWidth - document.documentElement.clientWidth;
+    body.style.overflow = 'hidden';
+    if (scrollbar > 0) body.style.paddingRight = `${scrollbar}px`;
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      body.style.overflow = before.overflow;
+      body.style.paddingRight = before.paddingRight;
+      prev?.focus({ preventScroll: true });
+    };
+  }, []);
+  return createPortal(
+    <div className="an-dialog-backdrop" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+      <div className="an-dialog" role="dialog" aria-modal="true" aria-labelledby="an-dialog-title" tabIndex={-1} ref={dialog}>
+        <div className="an-dialog-head">
+          <div><h3 id="an-dialog-title">{title}</h3><span>{rows.length} rows · {fmt(rows.reduce((t, r) => t + r.value, 0))} {unit}</span></div>
+          <button className="an-dialog-close" onClick={onClose} aria-label="Close"><X size={17} /></button>
+        </div>
+        <div className="an-dialog-body"><Bars rows={rows} all={rows} unit={unit} /></div>
+      </div>
+    </div>,
+    document.body,
   );
 }
 
@@ -502,7 +547,7 @@ function TopPagesToday() {
       {rows === null ? (
         <p className="an-empty">Counting today’s visits…</p>
       ) : rows.length ? (
-        <BarList rows={rows} unit="page visits" limit={8} />
+        <BarList title="Most visited pages today" rows={rows} unit="page visits" limit={8} />
       ) : (
         <p className="an-empty">No page visits counted yet today.</p>
       )}
