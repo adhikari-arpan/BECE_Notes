@@ -135,7 +135,7 @@ function Dashboard({ data, loading, onRefresh }: { data: AnalyticsData; loading:
           <BarList rows={data.sections} unit="page visits" />
         </Panel>
         <Panel title="Countries" note={`Visitors · since ${COUNTRIES_SINCE}`}>
-          <BarList rows={data.countries} unit="visitors" limit={8} />
+          <BarList rows={data.countries} unit="visitors" limit={5} />
         </Panel>
         <Panel title="Most-read subjects" note={`Subject page visits · since ${BREAKDOWNS_SINCE}`}>
           <BarList rows={data.subjects.map((s) => ({ ...s, label: `${s.label} · ${s.semester}` }))} unit="page visits" limit={8} />
