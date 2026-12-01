@@ -71,7 +71,7 @@
 .an-bars li { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; gap: 5px 10px; align-items: baseline; font-size: 13.5px; }
 .an-bar-rank { font: 600 11px 'DM Mono', monospace; color: var(--c-7d8b84); }
 .an-bar-label { color: var(--c-1d3f35); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.an-bar-flag { width: 20px; height: 15px; margin-right: 8px; vertical-align: -2px; border-radius: 3px; object-fit: cover; box-shadow: 0 0 0 1px rgba(0, 0, 0, .12); }
+.an-bar-flag { display: inline-block; width: 20px; height: 15px; margin-right: 8px; vertical-align: -2px; border-radius: 3px; object-fit: cover; box-shadow: 0 0 0 1px rgba(0, 0, 0, .12); }
 /* Nepal’s flag isn’t a rectangle: show its whole shape, without the box and rounded corners. */
 .an-bar-flag[src$="/np.svg"] { object-fit: contain; border-radius: 0; box-shadow: none; }
 .an-bar-value { font-weight: 700; color: var(--c-0b1f1a); font-variant-numeric: tabular-nums; }
