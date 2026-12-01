@@ -242,7 +242,6 @@ function BarList({ rows, unit, limit }: { rows: Row[]; unit: string; limit?: num
   const max = shown[0].value;
   const hidden = limit ? shown.slice(limit) : [];
   const list = hidden.length && !expanded ? shown.slice(0, limit) : shown;
-  const rest = hidden.reduce((t, r) => t + r.value, 0);
   return (
     <ol className="an-bars">
       {list.map((r, i) => (
@@ -256,7 +255,7 @@ function BarList({ rows, unit, limit }: { rows: Row[]; unit: string; limit?: num
       {hidden.length > 0 && (
         <li className="an-bars-rest">
           <button className="an-bars-more" onClick={() => setExpanded((e) => !e)} aria-expanded={expanded}>
-            {expanded ? 'Show fewer' : `+ ${hidden.length} more ${hidden.length === 1 ? 'row' : 'rows'} (${fmt(rest)} ${unit})`}
+            {expanded ? 'Show fewer' : `+ ${hidden.length} more ${hidden.length === 1 ? 'row' : 'rows'}`}
           </button>
         </li>
       )}
