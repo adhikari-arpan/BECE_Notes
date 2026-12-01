@@ -65,8 +65,12 @@ function commitsToReplay(repo, before, after) {
 
 /** Files changed by a commit against its first parent: [status, path, newPath?, score?] (score 100 = unchanged content). */
 function changes(repo, sha) {
+  // A merge commit ("Create a merge commit" on a pull request) is compared with its first parent, i.e. main
+  // before the merge, so it brings the whole pull request; a plain diff-tree would show it as changing nothing.
+  const parents = git(repo, ['rev-list', '--parents', '-n', '1', sha]).trim().split(' ').slice(1);
+  const target = parents.length > 1 ? [parents[0], sha] : ['--root', sha];
   // A folder reorganisation renames thousands of files in one commit: lift git's rename-detection limit.
-  const out = git(repo, ['-c', 'diff.renameLimit=100000', 'diff-tree', '-r', '-M', '--no-commit-id', '--name-status', '-z', '--root', sha]);
+  const out = git(repo, ['-c', 'diff.renameLimit=100000', 'diff-tree', '-r', '-M', '--no-commit-id', '--name-status', '-z', ...target]);
   const parts = out.split('\0').filter((p, i, a) => i < a.length - 1 || p);
   const list = [];
   for (let i = 0; i < parts.length;) {
@@ -197,8 +201,9 @@ function syncback(pub, originals, before, after) {
   const branches = git(originals, ['ls-remote', '--heads', 'origin', 'incoming/*']).split('\n').filter(Boolean).map((l) => l.split('\trefs/heads/')[1]);
   const stampedAfter = [];
   for (const c of commits) {
-    // A squash merge's message ends with "(#12)": its clean originals are on incoming/pr-12.
-    const prNumber = /\(#(\d+)\)\s*$/m.exec(c.message.split('\n')[0])?.[1];
+    // A squash merge's title ends with "(#12)", a merge commit's starts "Merge pull request #12": its clean originals are on incoming/pr-12.
+    const title = c.message.split('\n')[0];
+    const prNumber = (/\(#(\d+)\)\s*$/.exec(title) ?? /^Merge pull request #(\d+)\b/.exec(title))?.[1];
     const branch = prNumber && branches.includes(`incoming/pr-${prNumber}`) ? `incoming/pr-${prNumber}` : null;
     if (branch) git(originals, ['fetch', '-q', 'origin', `${branch}:${branch}`]);
     const touched = applyCommit(pub, originals, c, (file, written) => {
