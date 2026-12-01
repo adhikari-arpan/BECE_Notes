@@ -130,29 +130,28 @@ function Dashboard({ data, loading, onRefresh }: { data: AnalyticsData; loading:
       <DailyChart daily={daily} />
 
       <div className="an-grid">
-        {/* Two columns: what people read on the left, who they are on the right. */}
+        {/* Two columns, in pairs: today, then what people read, then who they are and how they find the site. */}
         <TopPagesToday />
+        <HelpfulFiles />
+        <Panel title="Most-read subjects" note={`Subject page visits · since ${BREAKDOWNS_SINCE}`}>
+          <BarList title="Most-read subjects" rows={data.subjects} unit="page visits" limit={5} />
+        </Panel>
         <Panel title="Where visits go" note={`Page visits by part of the site · since ${BREAKDOWNS_SINCE}`}>
           <BarList title="Where visits go" rows={data.sections} unit="page visits" limit={5} />
         </Panel>
         <Panel title="Countries" note={`Visitors · since ${COUNTRIES_SINCE}`}>
           <BarList title="Countries" rows={data.countries} unit="visitors" limit={5} />
         </Panel>
-        <Panel title="Most-read subjects" note={`Subject page visits · since ${BREAKDOWNS_SINCE}`}>
-          <BarList title="Most-read subjects" rows={data.subjects} unit="page visits" limit={5} />
-        </Panel>
         <Panel title="How people find the site" note={`Visitors by source · since ${BREAKDOWNS_SINCE}`}>
           <BarList title="How people find the site" rows={data.sources} unit="visitors" limit={5} />
-        </Panel>
-        <Panel title="Busiest days of the week" note="Average visitors per weekday">
-          <WeekdayChart daily={daily} />
         </Panel>
         <Panel title="Devices" note={`Visitors · since ${BREAKDOWNS_SINCE}`}>
           <ShareBar rows={data.devices} unit="visitors" />
         </Panel>
+        <Panel title="Busiest days of the week" note="Average visitors per weekday">
+          <WeekdayChart daily={daily} />
+        </Panel>
       </div>
-
-      <HelpfulFiles />
 
       {/* For sponsors: what's on the site and who it's for */}
       <div className="an-grid an-grid-bottom">
@@ -547,7 +546,7 @@ function TopPagesToday() {
     loadTopPagesToday().then(setRows, () => setRows([]));
   }, []);
   return (
-    <Panel wide title="Most visited pages today" note={`Page visits today, Nepal time · counted since ${PAGES_DAILY_SINCE}`}>
+    <Panel title="Most visited pages today" note={`Page visits today, Nepal time · counted since ${PAGES_DAILY_SINCE}`}>
       {rows === null ? (
         <p className="an-empty">Counting today’s visits…</p>
       ) : rows.length ? (
