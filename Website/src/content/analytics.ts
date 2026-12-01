@@ -1,5 +1,6 @@
 import { pastQuestionCollections, pastQuestionFolders, pastQuestionsPath, pastSubjectPath, semesterPath, semesters, subjectPath, type Semester, type Subject } from '@/content/notes';
 import { syllabusPath, syllabusSemesters } from '@/content/curriculum2025';
+import { ASSESSMENTS_FOLDER, PAST_PAPER_SHORT } from '@/content/curriculumData';
 import { PU_GUIDE_PATH } from '@/content/puGuide';
 import { COUNTRY_CODES, breakdownSite, hash8, helpCounter, pageDayKey, type Breakdown } from '@/content/visits';
 
@@ -154,7 +155,7 @@ export async function loadAnalytics(): Promise<AnalyticsData> {
   if (!DB_URL) throw new Error('VITE_FIREBASE_DB_URL is not set, so there are no counters to read.');
   const days = daysBetween(DAILY_FROM, nepalToday());
   const subjectList = semesters.flatMap((sem) =>
-    sem.subjects.filter((s) => s.kind !== 'syllabus' && !s.electiveSlot).map((s) => ({ key: subjectKey(sem, s), label: s.name, semester: sem.label })),
+    sem.subjects.filter((s) => s.kind !== 'syllabus' && !s.electiveSlot).map((s) => ({ key: subjectKey(sem, s), label: withShort(s.name), semester: sem.label })),
   );
 
   const [visitors, pageViews, dailyRaw, sections, devices, sources, countries, subjects] = await Promise.all([
@@ -194,8 +195,8 @@ export interface HelpRow { path: string; name: string; where: string; up: number
 export async function loadHelpfulness(): Promise<HelpRow[]> {
   if (!DB_URL) return [];
   const files = [
-    ...semesters.flatMap((sem) => sem.subjects.flatMap((sub) => sub.files.map((f) => ({ path: f.id, name: f.name, where: `${sub.name} · ${sem.label}` })))),
-    ...pastQuestionCollections.flatMap((c) => c.files.map((f) => ({ path: f.id, name: f.name, where: `Past paper · ${c.semester.label}` }))),
+    ...semesters.flatMap((sem) => sem.subjects.flatMap((sub) => sub.files.map((f) => ({ path: f.id, name: f.name, where: withShort(sub.name) })))),
+    ...pastQuestionCollections.flatMap((c) => c.files.map((f) => ({ path: f.id, name: f.name, where: f.folder?.startsWith(ASSESSMENTS_FOLDER) ? 'College assessment' : `Past paper · ${withShort(f.folder?.split('/')[0] ?? '')}` }))),
   ];
   const rows = await pool(files, 24, async (f) => {
     const site = helpCounter(f.path);
@@ -205,6 +206,15 @@ export async function loadHelpfulness(): Promise<HelpRow[]> {
   return rows.filter((r) => r.up + r.down > 0).sort((a, b) => b.up - a.up || a.down - b.down);
 }
 
+
+/**
+ * A subject's name with its short form in front, e.g. "C · Programming in C". No semester: a subject can sit in
+ * a different semester in each curriculum. Subjects without a short form keep just their name.
+ */
+export const withShort = (name: string) => {
+  const short = PAST_PAPER_SHORT[name.replace(/&/g, 'and')];
+  return short ? `${short} · ${name}` : name;
+};
 
 /** Every page of the site that can be visited, with a readable name (for "Most visited pages today"). */
 function sitePages(): { path: string; label: string }[] {
@@ -229,13 +239,13 @@ function sitePages(): { path: string; label: string }[] {
     list.push({ path: semesterPath(sem), label: `${sem.label} notes` });
     for (const sub of sem.subjects) {
       if (sub.kind === 'syllabus' || sub.electiveSlot) continue;
-      list.push({ path: subjectPath(sem, sub), label: `${sub.name} · ${sem.label}` });
+      list.push({ path: subjectPath(sem, sub), label: withShort(sub.name) });
     }
   }
   for (const c of pastQuestionCollections) {
     list.push({ path: pastQuestionsPath(c.semester), label: `Past questions · ${c.semester.label}` });
     for (const f of pastQuestionFolders(c.semester)) {
-      if (f.papers > 0) list.push({ path: pastSubjectPath(c.semester, f.name), label: `${f.name} past questions · ${c.semester.label}` });
+      if (f.papers > 0) list.push({ path: pastSubjectPath(c.semester, f.name), label: `${withShort(f.name)} past questions` });
     }
   }
   return list;
