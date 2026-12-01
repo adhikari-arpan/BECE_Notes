@@ -133,16 +133,16 @@ function Dashboard({ data, loading, onRefresh }: { data: AnalyticsData; loading:
         {/* Two columns: what people read on the left, who they are on the right. */}
         <TopPagesToday />
         <Panel title="Where visits go" note={`Page visits by part of the site · since ${BREAKDOWNS_SINCE}`}>
-          <BarList title="Where visits go" rows={data.sections} unit="page visits" />
+          <BarList title="Where visits go" rows={data.sections} unit="page visits" limit={5} />
         </Panel>
         <Panel title="Countries" note={`Visitors · since ${COUNTRIES_SINCE}`}>
           <BarList title="Countries" rows={data.countries} unit="visitors" limit={5} />
         </Panel>
         <Panel title="Most-read subjects" note={`Subject page visits · since ${BREAKDOWNS_SINCE}`}>
-          <BarList title="Most-read subjects" rows={data.subjects.map((s) => ({ ...s, label: `${s.label} · ${s.semester}` }))} unit="page visits" limit={8} />
+          <BarList title="Most-read subjects" rows={data.subjects.map((s) => ({ ...s, label: `${s.label} · ${s.semester}` }))} unit="page visits" limit={5} />
         </Panel>
         <Panel title="How people find the site" note={`Visitors by source · since ${BREAKDOWNS_SINCE}`}>
-          <BarList title="How people find the site" rows={data.sources} unit="visitors" limit={8} />
+          <BarList title="How people find the site" rows={data.sources} unit="visitors" limit={5} />
         </Panel>
         <Panel title="Busiest days of the week" note="Average visitors per weekday">
           <WeekdayChart daily={daily} />
@@ -248,7 +248,11 @@ function BarList({ rows, unit, limit, title }: { rows: Row[]; unit: string; limi
           + {hidden} more {hidden === 1 ? 'row' : 'rows'}
         </button>
       )}
-      {open && <RowsDialog title={title ?? 'All rows'} rows={shown} unit={unit} onClose={() => setOpen(false)} />}
+      {open && (
+        <RowsDialog title={title ?? 'All rows'} sub={`${shown.length} rows · ${fmt(shown.reduce((t, r) => t + r.value, 0))} ${unit}`} onClose={() => setOpen(false)}>
+          <Bars rows={shown} all={shown} unit={unit} />
+        </RowsDialog>
+      )}
     </>
   );
 }
@@ -272,7 +276,7 @@ function Bars({ rows, all, unit }: { rows: Row[]; all: Row[]; unit: string }) {
 }
 
 /** Every row of one list in a popup ("+ N more rows"). Esc, the close button or a click outside closes it. */
-function RowsDialog({ title, rows, unit, onClose }: { title: string; rows: Row[]; unit: string; onClose: () => void }) {
+function RowsDialog({ title, sub, onClose, children }: { title: string; sub: string; onClose: () => void; children: ReactNode }) {
   const dialog = useRef<HTMLDivElement>(null);
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
@@ -298,10 +302,10 @@ function RowsDialog({ title, rows, unit, onClose }: { title: string; rows: Row[]
     <div className="an-dialog-backdrop" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div className="an-dialog" role="dialog" aria-modal="true" aria-labelledby="an-dialog-title" tabIndex={-1} ref={dialog}>
         <div className="an-dialog-head">
-          <div><h3 id="an-dialog-title">{title}</h3><span>{rows.length} rows · {fmt(rows.reduce((t, r) => t + r.value, 0))} {unit}</span></div>
+          <div><h3 id="an-dialog-title">{title}</h3><span>{sub}</span></div>
           <button className="an-dialog-close" onClick={onClose} aria-label="Close"><X size={17} /></button>
         </div>
-        <div className="an-dialog-body"><Bars rows={rows} all={rows} unit={unit} /></div>
+        <div className="an-dialog-body">{children}</div>
       </div>
     </div>,
     document.body,
@@ -547,7 +551,7 @@ function TopPagesToday() {
       {rows === null ? (
         <p className="an-empty">Counting today’s visits…</p>
       ) : rows.length ? (
-        <BarList title="Most visited pages today" rows={rows} unit="page visits" limit={8} />
+        <BarList title="Most visited pages today" rows={rows} unit="page visits" limit={5} />
       ) : (
         <p className="an-empty">No page visits counted yet today.</p>
       )}
@@ -558,23 +562,35 @@ function TopPagesToday() {
 /** "Was this helpful?" votes, best first. Loads on its own, after the rest of the page. */
 function HelpfulFiles() {
   const [rows, setRows] = useState<HelpRow[] | null>(null);
+  const [open, setOpen] = useState(false);
   useEffect(() => {
     loadHelpfulness().then(setRows, () => setRows([]));
   }, []);
+  const list = (items: HelpRow[]) => (
+    <ol className="an-bars an-help">
+      {items.map((r, i) => (
+        <li key={r.path} title={r.path}>
+          <span className="an-bar-rank">{i + 1}</span>
+          <span className="an-bar-label">{r.name.replace(/\.[a-z0-9]+$/i, '')} <small>{r.where}</small></span>
+          <span className="an-bar-value">👍 {r.up} <small>👎 {r.down}</small></span>
+        </li>
+      ))}
+    </ol>
+  );
   return (
     <Panel title="Most helpful files" note="“Was this helpful?” votes on notes and past papers">
       {rows === null ? (
         <p className="an-empty">Counting votes…</p>
       ) : rows.length ? (
-        <ol className="an-bars an-help">
-          {rows.slice(0, 15).map((r, i) => (
-            <li key={r.path} title={r.path}>
-              <span className="an-bar-rank">{i + 1}</span>
-              <span className="an-bar-label">{r.name.replace(/\.[a-z0-9]+$/i, '')} <small>{r.where}</small></span>
-              <span className="an-bar-value">👍 {r.up} <small>👎 {r.down}</small></span>
-            </li>
-          ))}
-        </ol>
+        <>
+          {list(rows.slice(0, 5))}
+          {rows.length > 5 && (
+            <button className="an-bars-more" onClick={() => setOpen(true)} aria-haspopup="dialog">
+              + {rows.length - 5} more {rows.length - 5 === 1 ? 'row' : 'rows'}
+            </button>
+          )}
+          {open && <RowsDialog title="Most helpful files" sub={`${rows.length} files with votes`} onClose={() => setOpen(false)}>{list(rows)}</RowsDialog>}
+        </>
       ) : (
         <p className="an-empty">No votes yet. They'll appear here as students rate files.</p>
       )}
