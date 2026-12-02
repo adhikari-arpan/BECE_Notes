@@ -1617,3 +1617,10 @@ button.solved-button:disabled { opacity: .6; cursor: default; }
 :root[data-theme="dark"] .solved-tick { color: #7fd6a4; }
 @media (max-width: 560px) { button.solved-button span { display: none; } button.solved-button { padding: 0 9px; } }
 .your-subjects-recent { margin: 0 0 16px; }
+
+/* "Your semester" on the home page (YourSubjects.tsx). */
+.your-semester { margin: 0 0 16px; }
+.your-semester h3 a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.your-semester-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+a.your-semester-chip { display: inline-flex; align-items: center; gap: 7px; padding: 8px 13px; border-radius: 99px; border: 1px solid var(--c-dde3dc); background: var(--c-fffdf7); color: var(--c-0b1f1a); font: 600 13px 'DM Sans', sans-serif; text-decoration: none; transition: border-color .15s, background .15s; }
+a.your-semester-chip:hover { border-color: #e8c873; background: #fff4cf; color: #0b1f1a; }

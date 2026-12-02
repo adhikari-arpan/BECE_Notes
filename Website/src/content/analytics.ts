@@ -273,6 +273,7 @@ export interface MembersData {
   /** This month's active members by batch and by college, largest first (empty ones left out). */
   batches: Row[];
   colleges: Row[];
+  semesters: Row[];
 }
 
 /** Signed-in member counts (see members.ts). Loaded on its own, after the rest of the page. */
@@ -283,13 +284,15 @@ export async function loadMembers(): Promise<MembersData | null> {
   const start = new Date(`${day}T00:00:00Z`);
   start.setUTCDate(start.getUTCDate() - 13);
   const days = daysBetween(start.toISOString().slice(0, 10), day);
-  const [created, thisMonth, daily, batches, colleges] = await Promise.all([
+  const semesterRows = [...semesters.filter((s) => /^\d+$/.test(s.id)).map((s) => ({ key: s.id, label: s.label })), { key: 'done', label: 'Graduated' }];
+  const [created, thisMonth, daily, batches, colleges, semesterCounts] = await Promise.all([
     readOr0(memberSite.all, 'created'),
     readOr0(memberSite.month(month), 'active'),
     pool(days, 14, async (date) => ({ date, value: await readOr0(memberSite.day(date), 'active') })),
     pool(BATCHES, 12, async (y) => ({ key: String(y), label: `Batch ${y}`, value: await readOr0(memberSite.batch(month, y), 'active') })),
     pool([...COLLEGES], 12, async (c) => ({ key: c.key, label: c.name, value: await readOr0(memberSite.college(month, c.key), 'active') })),
+    pool(semesterRows, 9, async (s) => ({ ...s, value: await readOr0(memberSite.semester(month, s.key), 'active') })),
   ]);
   const nonZero = (rows: Row[]) => rows.filter((r) => r.value > 0).sort((a, b) => b.value - a.value);
-  return { created, today: daily[daily.length - 1]?.value ?? 0, thisMonth, daily, batches: nonZero(batches), colleges: nonZero(colleges) };
+  return { created, today: daily[daily.length - 1]?.value ?? 0, thisMonth, daily, batches: nonZero(batches), colleges: nonZero(colleges), semesters: nonZero(semesterCounts) };
 }

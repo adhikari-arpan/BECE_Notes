@@ -587,6 +587,12 @@ function Members() {
         {data === undefined ? <p className="an-empty">Counting members…</p>
           : data.colleges.length ? <BarList title="Members by college" rows={data.colleges} unit="members" limit={5} />
           : <p className="an-empty">No colleges set yet this month.</p>}
+        {data && (
+          <>
+            <h4 className="an-subhead an-subhead-gap">By current semester</h4>
+            {data.semesters.length ? <BarList title="Members by semester" rows={data.semesters} unit="members" limit={5} /> : <p className="an-empty">No semesters set yet this month.</p>}
+          </>
+        )}
       </Panel>
     </>
   );

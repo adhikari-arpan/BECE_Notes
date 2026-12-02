@@ -54,6 +54,9 @@ export interface Profile {
   lastActiveDay?: string;
   lastActiveMonth?: string;
   countedMonth?: string;
+  semesterCountedMonth?: string;
+  /** The semester they're in now ("1"–"8"): the home page shows its subjects. */
+  semester?: string;
   /** Starred subjects: subject id → when it was starred. */
   favorites?: Record<string, number>;
   /** Starred files (notes and past papers): file key (fileIndex.ts) → when it was starred. */
@@ -226,15 +229,16 @@ const onProfileSaved: ((profile: Profile) => void)[] = [];
 export const afterProfileSaved = (fn: (profile: Profile) => void) => onProfileSaved.push(fn);
 
 /** Saves name, batch and college (an empty field removes it). */
-export async function saveProfile(change: { name: string; batch: number | null; college: CollegeKey | null; collegeOther: string }) {
+export async function saveProfile(change: { name: string; batch: number | null; college: CollegeKey | null; collegeOther: string; semester: string | null }) {
   const body = {
     name: change.name.trim().slice(0, 100),
     batch: change.batch,
     college: change.college,
     collegeOther: change.college === 'other' && change.collegeOther.trim() ? change.collegeOther.trim().slice(0, 100) : null,
+    semester: change.semester,
   };
   await userRequest('PATCH', '', body); // null deletes a field
-  const profile: Profile = { ...state.profile, name: body.name, batch: body.batch ?? undefined, college: body.college ?? undefined, collegeOther: body.collegeOther ?? undefined };
+  const profile: Profile = { ...state.profile, name: body.name, batch: body.batch ?? undefined, college: body.college ?? undefined, collegeOther: body.collegeOther ?? undefined, semester: body.semester ?? undefined };
   set({ profile });
   onProfileSaved.forEach((fn) => fn(profile));
 }

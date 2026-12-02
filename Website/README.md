@@ -81,6 +81,8 @@ One-time setup in the Firebase console:
     "solved": { "$file": { ".validate": "$file.matches(/^[0-9a-f]{8}$/) && newData.isNumber()" } },
     "sent": { "$id": { "file": { ".validate": "newData.isString() && newData.val().length <= 200" }, "pr": { ".validate": "newData.isString() && newData.val().length <= 300" }, "at": { ".validate": "newData.isNumber()" }, "$other": { ".validate": false } } },
     "recent": { "$file": { ".validate": "$file.matches(/^[0-9a-f]{8}$/) && newData.isNumber()" } },
+    "semester": { ".validate": "newData.isString() && newData.val().length <= 4" },
+    "semesterCountedMonth": { ".validate": "newData.isString() && newData.val().length <= 7" },
     "$other": { ".validate": false }
   }
 }

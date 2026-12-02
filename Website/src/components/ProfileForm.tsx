@@ -1,11 +1,15 @@
 import { useState, type FormEvent } from 'react';
 import { Check, Save } from 'lucide-react';
 import { BATCHES, COLLEGES, saveProfile, type CollegeKey, type Profile } from '@/content/account';
+import { semesters } from '@/content/notes';
+
+const COURSE_SEMESTERS = semesters.filter((s) => /^\d+$/.test(s.id));
 
 /** Name, batch and college on /account. A new account sees it first, with a short welcome. */
 export function ProfileForm({ profile }: { profile: Profile }) {
   const [name, setName] = useState(profile.name);
   const [batch, setBatch] = useState(profile.batch ? String(profile.batch) : '');
+  const [semester, setSemester] = useState(profile.semester ?? '');
   const [college, setCollege] = useState<string>(profile.college ?? '');
   const [collegeOther, setCollegeOther] = useState(profile.collegeOther ?? '');
   const [saving, setSaving] = useState(false);
@@ -19,7 +23,7 @@ export function ProfileForm({ profile }: { profile: Profile }) {
     setSaved(false);
     setError(null);
     try {
-      await saveProfile({ name, batch: batch ? Number(batch) : null, college: (college || null) as CollegeKey | null, collegeOther });
+      await saveProfile({ name, batch: batch ? Number(batch) : null, college: (college || null) as CollegeKey | null, collegeOther, semester: semester || null });
       setSaved(true);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Couldn’t save. Please try again.');
@@ -52,6 +56,14 @@ export function ProfileForm({ profile }: { profile: Profile }) {
           </select>
         </label>
       </div>
+      <label className="account-field">
+        <span>Current semester <small>(the home page shows its subjects)</small></span>
+        <select value={semester} onChange={(e) => setSemester(e.target.value)}>
+          <option value="">Choose…</option>
+          {COURSE_SEMESTERS.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
+          <option value="done">Graduated</option>
+        </select>
+      </label>
       {college === 'other' && (
         <label className="account-field">
           <span>Your college’s name</span>
