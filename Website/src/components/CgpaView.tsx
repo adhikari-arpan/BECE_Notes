@@ -13,7 +13,9 @@ import {
   type CgpaMode, type CustomData, type CustomSemester,
 } from '@/content/cgpaCustom';
 import { saveBlob } from '@/content/watermark';
-import { deviceStore, openCookieSettings, useConsent } from '@/content/consent';
+import { openCookieSettings, useConsent } from '@/content/consent';
+import { cgpaStore, useCgpaVersion } from '@/content/cgpaSync';
+import { useAccount } from '@/content/account';
 import './CgpaView.css';
 
 /** Grades are kept separately per curriculum (course codes differ between orders), and for Custom. */
@@ -28,7 +30,7 @@ const BATCH_YEARS = Array.from({ length: CURRENT_YEAR - 2020 + 1 }, (_, i) => CU
 
 function loadCustom(): CustomData {
   try {
-    return cleanCustom(JSON.parse(deviceStore.get(storageKey('custom')) ?? '{}'));
+    return cleanCustom(JSON.parse(cgpaStore.get(storageKey('custom')) ?? '{}'));
   } catch {
     return {};
   }
@@ -36,7 +38,7 @@ function loadCustom(): CustomData {
 
 function loadEntries(structure: Structure): Entries {
   try {
-    return cleanEntries(JSON.parse(deviceStore.get(storageKey(structure)) ?? '{}'), curriculumFor(structure));
+    return cleanEntries(JSON.parse(cgpaStore.get(storageKey(structure)) ?? '{}'), curriculumFor(structure));
   } catch {
     return {};
   }
@@ -52,14 +54,15 @@ let pendingNotice: Notice | null = null;
  */
 export function CgpaView() {
   const structure = useStructure();
-  const [custom, setCustom] = useState(() => deviceStore.get(MODE_KEY) === 'custom');
+  const [custom, setCustom] = useState(() => cgpaStore.get(MODE_KEY) === 'custom');
   const mode: CgpaMode = custom ? 'custom' : structure;
   const choose = useCallback((next: CgpaMode) => {
-    deviceStore.set(MODE_KEY, next === 'custom' ? 'custom' : 'curriculum');
+    cgpaStore.set(MODE_KEY, next === 'custom' ? 'custom' : 'curriculum');
     setCustom(next === 'custom');
     if (next !== 'custom') setStructure(next);
   }, []);
-  return <CgpaCalculator key={mode} mode={mode} onMode={choose} />;
+  const version = useCgpaVersion();
+  return <CgpaCalculator key={`${mode}-${version}`} mode={mode} onMode={choose} />;
 }
 
 /** "Before 2025 batch | 2025 batch onwards | Custom" — styled like the site's curriculum switch. */
@@ -81,16 +84,17 @@ function CgpaCalculator({ mode, onMode }: { mode: CgpaMode; onMode: (m: CgpaMode
   const sems = derived ? derived.sems : curriculumFor(mode as Structure);
   const entries = derived ? derived.entries : curriculumEntries;
   const { consent } = useConsent();
-  const [batchText, setBatchText] = useState(() => deviceStore.get(BATCH_KEY) ?? '');
+  const { status: accountStatus } = useAccount();
+  const [batchText, setBatchText] = useState(() => cgpaStore.get(BATCH_KEY) ?? '');
   const batch = parseBatch(batchText);
   useEffect(() => {
-    deviceStore.set(BATCH_KEY, batchText);
+    cgpaStore.set(BATCH_KEY, batchText);
   }, [batchText]);
 
   // Remembered on this device (with cookie consent) so students can come back each semester;
   // without consent the grades last for this visit only.
   useEffect(() => {
-    deviceStore.set(storageKey(mode), JSON.stringify(isCustom ? customData : curriculumEntries));
+    cgpaStore.set(storageKey(mode), JSON.stringify(isCustom ? customData : curriculumEntries));
   }, [curriculumEntries, customData, isCustom, mode]);
 
   const update = (id: number, change: (entry: SemesterEntry) => SemesterEntry) =>
@@ -129,7 +133,7 @@ function CgpaCalculator({ mode, onMode }: { mode: CgpaMode; onMode: (m: CgpaMode
     setUploadOpen(false);
     if (loadedBatch) {
       setBatchText(String(loadedBatch));
-      deviceStore.set(BATCH_KEY, String(loadedBatch));
+      cgpaStore.set(BATCH_KEY, String(loadedBatch));
     }
     const loadedNotice: Notice = {
       tone: 'ok',
@@ -137,7 +141,7 @@ function CgpaCalculator({ mode, onMode }: { mode: CgpaMode; onMode: (m: CgpaMode
     };
     if (reportStructure !== mode) {
       // A report made for another mode: save its grades there and switch to it.
-      deviceStore.set(storageKey(reportStructure), JSON.stringify(reportStructure === 'custom' ? loadedCustom ?? {} : loaded));
+      cgpaStore.set(storageKey(reportStructure), JSON.stringify(reportStructure === 'custom' ? loadedCustom ?? {} : loaded));
       pendingNotice = loadedNotice;
       onMode(reportStructure);
       return;
@@ -178,7 +182,15 @@ function CgpaCalculator({ mode, onMode }: { mode: CgpaMode; onMode: (m: CgpaMode
             <button className="cgpa-action" onClick={() => { setNotice(null); setUploadOpen(true); }} disabled={busy !== null} title="Load a CGPA report PDF downloaded from this page">
               <FileUp size={14} /> Upload report
             </button>
-          {consent === 'accepted' ? (
+          {accountStatus === 'signed-in' ? (
+            <details className="cgpa-storage">
+              <summary><HardDrive size={13} /> Saved to your account</summary>
+              <p>
+                You're signed in, so your grades are saved to your BECE Vault account and come back on any device where you
+                sign in. Only you can see them. <Link to="/account">Your account</Link>
+              </p>
+            </details>
+          ) : consent === 'accepted' ? (
             <details className="cgpa-storage">
               <summary><HardDrive size={13} /> Saved in this browser</summary>
               <p>
@@ -271,7 +283,7 @@ function CgpaCalculator({ mode, onMode }: { mode: CgpaMode; onMode: (m: CgpaMode
                   setBatchText(value);
                   // The batch decides the subject order: 2025 and later → 2025 onwards, earlier → before 2025.
                   // Custom stays custom. Saved first, because switching order reopens the calculator.
-                  deviceStore.set(BATCH_KEY, value);
+                  cgpaStore.set(BATCH_KEY, value);
                   const year = parseBatch(value);
                   if (year && !isCustom) {
                     const order = year >= 2025 ? '2025' : 'pre2025';

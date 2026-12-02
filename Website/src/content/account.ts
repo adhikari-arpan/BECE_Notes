@@ -56,6 +56,8 @@ export interface Profile {
   countedMonth?: string;
   /** Starred subjects: subject id → when it was starred. */
   favorites?: Record<string, number>;
+  /** The CGPA calculator's saved grades and choices (cgpaSync.ts), as the same text it keeps in the browser. */
+  cgpa?: Record<string, string>;
   createdAt?: number;
 }
 
@@ -268,6 +270,9 @@ if (typeof window !== 'undefined' && DB_URL && readFlag()) {
   state = { ...state, status: 'checking' };
   void loadAuth();
 }
+
+/** The current account state, outside React. */
+export const getAccount = () => state;
 
 export function useAccount(): AccountState {
   return useSyncExternalStore(

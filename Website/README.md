@@ -76,6 +76,7 @@ One-time setup in the Firebase console:
     "favorites": {
       "$subject": { ".validate": "newData.isNumber() && $subject.length <= 120" }
     },
+    "cgpa": { "$field": { ".validate": "$field.matches(/^(legacy|y2025|custom|mode|batch)$/) && newData.isString() && newData.val().length <= 50000" } },
     "$other": { ".validate": false }
   }
 }
