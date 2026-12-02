@@ -1616,3 +1616,4 @@ button.solved-button:disabled { opacity: .6; cursor: default; }
 .solved-tick { flex-shrink: 0; color: #2f8f5b; }
 :root[data-theme="dark"] .solved-tick { color: #7fd6a4; }
 @media (max-width: 560px) { button.solved-button span { display: none; } button.solved-button { padding: 0 9px; } }
+.your-subjects-recent { margin: 0 0 16px; }

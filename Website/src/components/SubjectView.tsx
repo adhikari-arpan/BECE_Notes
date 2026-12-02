@@ -31,6 +31,8 @@ import { ShareButton } from '@/components/ShareButton';
 import { FavoriteButton } from '@/components/FavoriteButton';
 import { FileVote } from '@/components/FileVote';
 import { FileStarButton } from '@/components/FileStarButton';
+import { recordRecent } from '@/content/account';
+import { fileMarkKey } from '@/content/fileIndex';
 import { Breadcrumbs } from '@/components/Breadcrumbs';
 import { PaperViewer, PastQuestionsView } from '@/components/PastQuestionsView';
 import { navigate } from '@/content/router';
@@ -95,6 +97,10 @@ export function PastQuestionsPage(props: { semester: Semester; subject?: PastQue
 export function SubjectView({ semester, subject, requestedFile }: SubjectViewProps) {
   // The open file lives in the URL (?file=…) so it can be shared; it slides in over the overview.
   const activeFile = requestedFile;
+  // Signed in: the file goes on top of "Continue where you left off".
+  useEffect(() => {
+    if (activeFile) recordRecent(fileMarkKey(activeFile));
+  }, [activeFile]);
   const openFile = (file: NoteFile) => navigate(subjectPath(semester, subject, file), { replace: true });
   const closeFile = () => navigate(subjectPath(semester, subject), { replace: true });
   // In the 2025 view, this subject "belongs" to its 2025 semester (e.g. Applied Physics → Semester I),

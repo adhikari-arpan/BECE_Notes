@@ -62,6 +62,8 @@ export interface Profile {
   solved?: Record<string, number>;
   /** Past papers sent through /send-paper while signed in (SentPapers.tsx). */
   sent?: Record<string, SentPaper>;
+  /** The last files opened (at most RECENT_FILES): file key → when. */
+  recent?: Record<string, number>;
   /** The CGPA calculator's saved grades and choices (cgpaSync.ts), as the same text it keeps in the browser. */
   cgpa?: Record<string, string>;
   createdAt?: number;
@@ -314,6 +316,24 @@ afterProfileLoaded((profile) => {
   pendingMark = null;
   if (mark && !profile[mark.field]?.[mark.key]) void toggleMark(mark.field, mark.key, mark.max);
 });
+
+export const RECENT_FILES = 5;
+
+/** Remembers a file someone opened while signed in, keeping only the newest few. */
+export function recordRecent(key: string) {
+  if (state.status !== 'signed-in' || !state.profile) return;
+  const recent = { ...state.profile.recent };
+  const newest = Object.entries(recent).sort((a, b) => b[1] - a[1])[0]?.[0];
+  if (newest === key) return; // already on top
+  recent[key] = Date.now();
+  const change: Record<string, number | null> = { [key]: recent[key] };
+  for (const [old] of Object.entries(recent).sort((a, b) => b[1] - a[1]).slice(RECENT_FILES)) {
+    delete recent[old];
+    change[old] = null; // removed from the account too
+  }
+  updateLocalProfile({ recent });
+  void userRequest('PATCH', '/recent', change).catch(() => {});
+}
 
 /** Lists papers just sent through /send-paper on the account, newest last. */
 export function recordSentPapers(papers: { file: string; pullRequest?: string }[]) {

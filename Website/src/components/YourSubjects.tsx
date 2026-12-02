@@ -13,6 +13,7 @@ export function YourSubjects() {
   if (status !== 'signed-in' || !profile) return null;
   const list = favoriteSubjects(profile);
   const starredFiles = markedFiles(profile.starredFiles);
+  const recent = markedFiles(profile.recent);
 
   return (
     <section className="your-subjects section-wrap" aria-labelledby="your-subjects-title">
@@ -20,6 +21,12 @@ export function YourSubjects() {
         <h2 id="your-subjects-title"><Star size={17} fill="currentColor" /> Your subjects <BetaBadge /></h2>
         <Link to="/account" className="your-subjects-edit">Your account</Link>
       </div>
+      {recent.length > 0 && (
+        <div className="your-subjects-block your-subjects-recent">
+          <h3>Continue where you left off</h3>
+          <AccountFileList files={recent} />
+        </div>
+      )}
       {list.length === 0 ? (
         <p className="your-subjects-empty">Open a subject and press <b><Star size={13} /> Star</b> to keep it here.</p>
       ) : (

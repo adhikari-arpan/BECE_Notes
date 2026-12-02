@@ -80,6 +80,7 @@ One-time setup in the Firebase console:
     "starredFiles": { "$file": { ".validate": "$file.matches(/^[0-9a-f]{8}$/) && newData.isNumber()" } },
     "solved": { "$file": { ".validate": "$file.matches(/^[0-9a-f]{8}$/) && newData.isNumber()" } },
     "sent": { "$id": { "file": { ".validate": "newData.isString() && newData.val().length <= 200" }, "pr": { ".validate": "newData.isString() && newData.val().length <= 300" }, "at": { ".validate": "newData.isNumber()" }, "$other": { ".validate": false } } },
+    "recent": { "$file": { ".validate": "$file.matches(/^[0-9a-f]{8}$/) && newData.isNumber()" } },
     "$other": { ".validate": false }
   }
 }
