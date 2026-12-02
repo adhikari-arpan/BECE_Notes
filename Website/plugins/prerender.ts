@@ -497,6 +497,9 @@ export function prerenderPlugin(opts: PrerenderOptions): Plugin {
     },
     async closeBundle() {
       const outDir = path.resolve(config.root, config.build.outDir);
+      // closeBundle also runs when the build failed: then there's no index.html, and reading it would
+      // hide the real error behind "ENOENT ... index.html". Stop and let the build report its own error.
+      if (!fs.existsSync(path.join(outDir, 'index.html'))) return;
       // Inline the main stylesheet into every page: one less render-blocking request, so the first
       // paint happens as soon as the HTML arrives (it's ~5 KB compressed).
       let template = fs.readFileSync(path.join(outDir, 'index.html'), 'utf8');
