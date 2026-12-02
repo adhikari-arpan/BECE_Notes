@@ -8,6 +8,7 @@ import { ProfileForm } from '@/components/ProfileForm';
 import { StarredSubjects } from '@/components/StarredSubjects';
 import { StarredFiles } from '@/components/StarredFiles';
 import { SolvedSummary } from '@/components/SolvedButton';
+import { SentPapers } from '@/components/SentPapers';
 import { accountsEnabled, deleteAccount, signIn, signOut, useAccount } from '@/content/account';
 import { navigate } from '@/content/router';
 import './AccountView.css';
@@ -73,6 +74,7 @@ export function AccountView() {
             {profile && <StarredSubjects profile={profile} />}
             {profile && <StarredFiles profile={profile} />}
             {profile && <SolvedSummary solved={profile.solved} />}
+            {profile && <SentPapers profile={profile} />}
 
             <div className="account-card account-danger">
               <h3>Delete account</h3>

@@ -1,10 +1,11 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { CheckCircle2, FileCheck, FileUp, Github, Info, Loader2, Plus, Send, Trash2, TriangleAlert, Upload, X } from 'lucide-react';
 import { Link } from '@/components/Link';
 import { PageHero } from '@/components/PageHero';
 import { pastPaperSubjects } from '@/content/curriculumData';
 import { normalizeName, pastQuestionCollections } from '@/content/notes';
 import { useLocation } from '@/content/router';
+import { collegeName, recordSentPapers, useAccount } from '@/content/account';
 import './FeedbackView.css';
 import './SendPaperView.css';
 
@@ -76,6 +77,7 @@ const fileNameOf = (p: Paper) => {
  * so they're reviewed one by one. Nothing is published until it's merged.
  */
 export function SendPaperView() {
+  const account = useAccount();
   const { params } = useLocation();
   const preset = subjectOf(params.get('subject') ?? '')?.folder ?? '';
   const [papers, setPapers] = useState<Paper[]>(() => [blank(preset)]);
@@ -90,6 +92,17 @@ export function SendPaperView() {
   /** Sent without a "received" email yet (the email goes with the last paper of a send). */
   const [unconfirmed, setUnconfirmed] = useState<string[]>([]);
   const [done, setDone] = useState(false);
+
+  // Signed in: fill in name, college and email from the account (once; they can still be changed).
+  const prefilled = useRef(false);
+  useEffect(() => {
+    if (prefilled.current || account.status !== 'signed-in' || !account.user) return;
+    prefilled.current = true;
+    const { user, profile } = account;
+    setName((n) => n || (profile?.name ?? user.name).slice(0, 60));
+    setCollege((c) => c || collegeName(profile?.college, profile?.collegeOther).slice(0, 60));
+    setEmail((e) => e || user.email);
+  }, [account]);
 
   const update = (id: number, change: Partial<Paper>) => setPapers((list) => list.map((p) => (p.id === id ? { ...p, ...change } : p)));
   const remove = (id: number) => setPapers((list) => (list.length > 1 ? list.filter((p) => p.id !== id) : list));
@@ -176,6 +189,7 @@ export function SendPaperView() {
     }
 
     setSent((list) => [...list, ...nowSent]);
+    recordSentPapers(nowSent);
     setUnconfirmed(waiting);
     setSending(false);
     if (!failed.length) {
@@ -352,6 +366,7 @@ export function SendPaperView() {
               <label className="feedback-field">
                 <span>Your name <small>(optional, for credit)</small></span>
                 <input type="text" value={name} onChange={(e) => setName(e.target.value.slice(0, 60))} placeholder="Leave empty to stay anonymous" autoComplete="name" />
+                {account.status === 'signed-in' && <small className="sendpaper-account">Signed in: papers you send are listed on <Link to="/account">your account</Link>.</small>}
               </label>
               <label className="feedback-field">
                 <span>Your college <small>(optional)</small></span>

@@ -60,10 +60,14 @@ export interface Profile {
   starredFiles?: Record<string, number>;
   /** Past papers marked solved: file key → when. */
   solved?: Record<string, number>;
+  /** Past papers sent through /send-paper while signed in (SentPapers.tsx). */
+  sent?: Record<string, SentPaper>;
   /** The CGPA calculator's saved grades and choices (cgpaSync.ts), as the same text it keeps in the browser. */
   cgpa?: Record<string, string>;
   createdAt?: number;
 }
+
+export interface SentPaper { file: string; pr?: string; at: number }
 
 export interface AccountUser { uid: string; name: string; email: string; photo: string | null }
 
@@ -310,6 +314,18 @@ afterProfileLoaded((profile) => {
   pendingMark = null;
   if (mark && !profile[mark.field]?.[mark.key]) void toggleMark(mark.field, mark.key, mark.max);
 });
+
+/** Lists papers just sent through /send-paper on the account, newest last. */
+export function recordSentPapers(papers: { file: string; pullRequest?: string }[]) {
+  if (state.status !== 'signed-in' || !state.profile || !papers.length) return;
+  const now = Date.now();
+  const added: Record<string, SentPaper> = {};
+  papers.forEach((p, i) => {
+    added[`${now.toString(36)}${i}`] = { file: p.file.slice(0, 200), ...(p.pullRequest ? { pr: p.pullRequest.slice(0, 300) } : {}), at: now };
+  });
+  updateLocalProfile({ sent: { ...state.profile.sent, ...added } });
+  void userRequest('PATCH', '/sent', added).catch(() => {});
+}
 
 /** The current account state, outside React. */
 export const getAccount = () => state;

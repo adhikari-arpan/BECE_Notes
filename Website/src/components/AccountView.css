@@ -60,3 +60,6 @@
 .account-solved li { display: flex; justify-content: space-between; gap: 12px; padding: 7px 10px; border-radius: 8px; background: var(--c-ebf0e8); font-size: 13.5px; color: var(--c-0b1f1a); }
 .account-solved b { color: #1f7a48; }
 :root[data-theme="dark"] .account-solved b { color: #7fd6a4; }
+.account-solved small { color: var(--c-5c6b64); font-size: 12px; }
+a.account-pr { display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0; color: var(--c-4c5b54); font: 600 12px 'DM Sans', sans-serif; }
+.account-card p a { color: inherit; text-decoration: underline; }

@@ -66,3 +66,8 @@
 :root[data-theme="dark"] .sendpaper-note.is-ok { background: rgba(60, 180, 120, .14); color: #8fdcb5; }
 .sendpaper-prs { margin: 14px 0 0; font-size: 13px; line-height: 1.7; color: var(--c-4c5b54); }
 .sendpaper-prs a { color: #b8860b; }
+
+/* Signed in: papers sent are listed on the account. */
+.sendpaper-account { display: block; margin-top: 6px; font: 500 12px 'DM Sans', sans-serif; color: #1f7a48; }
+.sendpaper-account a { color: inherit; text-decoration: underline; }
+:root[data-theme="dark"] .sendpaper-account { color: #7fd6a4; }
