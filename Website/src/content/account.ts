@@ -56,6 +56,8 @@ export interface Profile {
   countedMonth?: string;
   /** Starred subjects: subject id → when it was starred. */
   favorites?: Record<string, number>;
+  /** Starred files (notes and past papers): file key (fileIndex.ts) → when it was starred. */
+  starredFiles?: Record<string, number>;
   /** The CGPA calculator's saved grades and choices (cgpaSync.ts), as the same text it keeps in the browser. */
   cgpa?: Record<string, string>;
   createdAt?: number;
@@ -146,7 +148,7 @@ async function loadProfile(user: User) {
     }
     if (current !== user) return;
     set({ status: 'signed-in', profile });
-    const starring = pendingFavorite !== null;
+    const starring = pendingFavorite !== null || pendingMark !== null;
     onProfileLoaded.forEach((fn) => fn(profile, isNew));
     // First sign-in: ask for the rest of the profile (unless they signed in to star a subject: stay there).
     if (isNew && !starring) navigate('/account');
@@ -180,6 +182,7 @@ export async function signIn() {
     const code = (e as { code?: string }).code;
     const closed = code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request';
     pendingFavorite = null;
+    pendingMark = null;
     set({ status: current ? 'signed-in' : 'signed-out', error: closed ? null : "Couldn't sign in. Please try again." });
   }
 }
@@ -270,6 +273,41 @@ if (typeof window !== 'undefined' && DB_URL && readFlag()) {
   state = { ...state, status: 'checking' };
   void loadAuth();
 }
+
+/** Per-file marks kept in the profile: file key → when it was set. */
+export type MarkField = 'starredFiles';
+/** A mark set while signed out, saved once sign-in finishes. */
+let pendingMark: { field: MarkField; key: string; max: number } | null = null;
+
+/** Sets or clears one file mark (signs in first if needed). `max` caps how many can be set. */
+export async function toggleMark(field: MarkField, key: string, max: number) {
+  if (state.status !== 'signed-in' || !state.profile) {
+    pendingMark = { field, key, max };
+    return signIn();
+  }
+  const marks = { ...state.profile[field] };
+  const on = !marks[key];
+  if (on && Object.keys(marks).length >= max) {
+    set({ error: `You can mark up to ${max} files.` });
+    return;
+  }
+  if (on) marks[key] = Date.now();
+  else delete marks[key];
+  const before = state.profile[field];
+  updateLocalProfile({ [field]: marks });
+  try {
+    await userRequest(on ? 'PUT' : 'DELETE', `/${field}/${key}`, on ? marks[key] : undefined);
+  } catch (e) {
+    updateLocalProfile({ [field]: before });
+    set({ error: e instanceof Error ? e.message : String(e) });
+  }
+}
+
+afterProfileLoaded((profile) => {
+  const mark = pendingMark;
+  pendingMark = null;
+  if (mark && !profile[mark.field]?.[mark.key]) void toggleMark(mark.field, mark.key, mark.max);
+});
 
 /** The current account state, outside React. */
 export const getAccount = () => state;

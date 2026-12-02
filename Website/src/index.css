@@ -1589,3 +1589,20 @@ a.your-subject:hover { border-color: #e8c873; transform: translateY(-1px); box-s
 .your-subject-text strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 14px 'DM Sans', sans-serif; }
 .your-subject-text span { font: 500 12px 'DM Sans', sans-serif; color: var(--c-5c6b64); }
 .your-subject-go { flex-shrink: 0; color: #b8860b; }
+
+/* Starred / solved / recent files (FileStarButton.tsx, AccountFileList.tsx). */
+.icon-button.file-star.is-on { color: #d49b12; border-color: #e8c873; }
+:root[data-theme="dark"] .icon-button.file-star.is-on { color: #f0c34a; }
+.your-subjects-block { display: grid; gap: 8px; margin-top: 16px; }
+.your-subjects-block h3 { margin: 0; font: 600 12px 'DM Mono', monospace; letter-spacing: .12em; text-transform: uppercase; color: var(--c-5c6b64); }
+.account-files { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.account-files li { display: flex; align-items: center; gap: 4px; min-width: 0; padding-right: 4px; border-radius: 12px; border: 1px solid var(--c-dde3dc); background: var(--c-fffdf7); }
+a.account-file { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; padding: 10px 12px; color: var(--c-0b1f1a); text-decoration: none; }
+a.account-file:hover strong { text-decoration: underline; }
+a.account-file svg { flex-shrink: 0; color: #b8860b; }
+:root[data-theme="dark"] a.account-file svg { color: #f0c34a; }
+.account-file-text { display: grid; gap: 2px; min-width: 0; }
+.account-file-text strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 13.5px 'DM Sans', sans-serif; }
+.account-file-text small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 500 12px 'DM Sans', sans-serif; color: var(--c-5c6b64); }
+.account-files button { display: grid; place-items: center; width: 30px; height: 30px; flex-shrink: 0; border: 0; border-radius: 8px; background: transparent; color: var(--c-5c6b64); cursor: pointer; }
+.account-files button:hover { background: rgba(192,57,43,.08); color: #c0392b; }

@@ -3,6 +3,8 @@ import { Link } from '@/components/Link';
 import { BetaBadge } from '@/components/AccountButton';
 import { useAccount } from '@/content/account';
 import { favoriteSubjects } from '@/content/favorites';
+import { markedFiles } from '@/content/fileIndex';
+import { AccountFileList } from '@/components/AccountFileList';
 import { subjectPath } from '@/content/notes';
 
 /** Home page, signed in only: the subjects this person starred. Google and signed-out visitors never see it. */
@@ -10,6 +12,7 @@ export function YourSubjects() {
   const { status, profile } = useAccount();
   if (status !== 'signed-in' || !profile) return null;
   const list = favoriteSubjects(profile);
+  const starredFiles = markedFiles(profile.starredFiles);
 
   return (
     <section className="your-subjects section-wrap" aria-labelledby="your-subjects-title">
@@ -31,6 +34,13 @@ export function YourSubjects() {
               <ArrowRight size={15} className="your-subject-go" />
             </Link>
           ))}
+        </div>
+      )}
+      {starredFiles.length > 0 && (
+        <div className="your-subjects-block">
+          <h3>Starred files</h3>
+          <AccountFileList files={starredFiles} limit={6} />
+          {starredFiles.length > 6 && <Link to="/account" className="your-subjects-edit">See all {starredFiles.length}</Link>}
         </div>
       )}
     </section>
