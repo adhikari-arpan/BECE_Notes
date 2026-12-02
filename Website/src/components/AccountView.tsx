@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { LogIn, LogOut, ShieldCheck, Trash2 } from 'lucide-react';
+import { Download, LogIn, LogOut, ShieldCheck, Trash2 } from 'lucide-react';
 import { PageHero } from '@/components/PageHero';
 import { Loader } from '@/components/Loader';
 import { Link } from '@/components/Link';
@@ -9,7 +9,7 @@ import { StarredSubjects } from '@/components/StarredSubjects';
 import { StarredFiles } from '@/components/StarredFiles';
 import { SolvedSummary } from '@/components/SolvedButton';
 import { SentPapers } from '@/components/SentPapers';
-import { accountsEnabled, deleteAccount, signIn, signOut, useAccount } from '@/content/account';
+import { accountsEnabled, deleteAccount, downloadMyData, signIn, signOut, useAccount } from '@/content/account';
 import { navigate } from '@/content/router';
 import './AccountView.css';
 
@@ -18,6 +18,20 @@ export function AccountView() {
   const { status, user, profile, error } = useAccount();
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [exporting, setExporting] = useState(false);
+  const [exportError, setExportError] = useState<string | null>(null);
+
+  const exportData = async () => {
+    setExporting(true);
+    setExportError(null);
+    try {
+      await downloadMyData();
+    } catch {
+      setExportError('Couldn’t download your data. Please try again.');
+    } finally {
+      setExporting(false);
+    }
+  };
 
   const remove = async () => {
     if (!window.confirm('Delete your BECE Vault account and everything saved in it? This can’t be undone.')) return;
@@ -75,6 +89,15 @@ export function AccountView() {
             {profile && <StarredFiles profile={profile} />}
             {profile && <SolvedSummary solved={profile.solved} />}
             {profile && <SentPapers profile={profile} />}
+
+            <div className="account-card">
+              <h3><Download size={17} /> Your data</h3>
+              <p>Download everything saved in your account (profile, starred subjects and files, solved papers, CGPA, papers sent) as one file.</p>
+              <button type="button" className="account-secondary" onClick={() => void exportData()} disabled={exporting}>
+                <Download size={15} /> {exporting ? 'Preparing…' : 'Download my data'}
+              </button>
+              {exportError && <p className="account-error" role="alert">{exportError}</p>}
+            </div>
 
             <div className="account-card account-danger">
               <h3>Delete account</h3>

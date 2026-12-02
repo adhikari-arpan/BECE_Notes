@@ -327,6 +327,24 @@ export function recordSentPapers(papers: { file: string; pullRequest?: string }[
   void userRequest('PATCH', '/sent', added).catch(() => {});
 }
 
+/** Everything saved in the account, plus the sign-in details, as a JSON file to download. */
+export async function downloadMyData() {
+  if (!current) return;
+  const saved = await userRequest('GET');
+  const data = {
+    exportedAt: new Date().toISOString(),
+    site: 'BECE Vault (notes.arpanadhikari7.com.np)',
+    signIn: { provider: 'Google', name: current.displayName, email: current.email, photo: current.photoURL, accountCreated: current.metadata.creationTime, lastSignIn: current.metadata.lastSignInTime },
+    profile: saved,
+  };
+  const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `bece-vault-my-data-${new Date().toISOString().slice(0, 10)}.json`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 /** The current account state, outside React. */
 export const getAccount = () => state;
 
