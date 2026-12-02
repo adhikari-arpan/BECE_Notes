@@ -4,6 +4,7 @@ import { Link } from '@/components/Link';
 import { ShareButton } from '@/components/ShareButton';
 import { FileVote } from '@/components/FileVote';
 import { FileStarButton } from '@/components/FileStarButton';
+import { SolvedButton, SolvedTick, useSolved } from '@/components/SolvedButton';
 import { PageHero } from '@/components/PageHero';
 import { DownloadButton } from '@/components/DownloadButton';
 import { PastQuestionsGuide } from '@/components/PastQuestionsGuide';
@@ -135,6 +136,7 @@ export function PastQuestionsView({ semester, subject, requestedFile, renderPrev
   const pick = (key: string) => { setPicked(key); setYear(null); };
   const order = shown.flatMap((s) => (s.byYear ? yearGroups(s.papers).flatMap(([, papers]) => papers) : s.papers));
 
+  const solved = useSolved();
   const paperRow = (f: NoteFile, inYearGroup: boolean) => {
     const y = yearOf(f);
     const t = termOf(f);
@@ -150,7 +152,7 @@ export function PastQuestionsView({ semester, subject, requestedFile, renderPrev
             <strong title={titleOf(f)}>{titleOf(f)}</strong>
             <small>{f.name} · {formatSize(f.size)}</small>
           </span>
-          <FileText size={16} className="pastq-paper-icon" />
+          {solved.has(f) ? <SolvedTick /> : <FileText size={16} className="pastq-paper-icon" />}
         </button>
       </li>
     );
@@ -225,7 +227,7 @@ export function PastQuestionsView({ semester, subject, requestedFile, renderPrev
                   {s.title}
                   {s.short && <span className="pastq-short">{s.short}</span>}
                   {s.filedIn && <span className="pastq-filed">filed in {s.filedIn}</span>}
-                  <small>{plural(s.papers.length, 'paper')}</small>
+                  <small>{solved.on ? `${s.papers.filter((f) => solved.has(f)).length} / ${s.papers.length} solved` : plural(s.papers.length, 'paper')}</small>
                 </h3>
                 {s.byYear ? (
                   yearGroups(s.papers).map(([y, papers]) => (
@@ -340,6 +342,7 @@ export function PaperViewer({ file, prev, next, onOpen, onClose, renderPreview, 
             <button className="icon-button" onClick={() => prev && onOpen(prev)} disabled={!prev} aria-label="Previous paper" title="Previous paper"><ChevronLeft size={16} /></button>
             <button className="icon-button" onClick={() => next && onOpen(next)} disabled={!next} aria-label="Next paper" title="Next paper"><ChevronRight size={16} /></button>
             <DownloadButton file={file} className="icon-button"><Download size={15} /></DownloadButton>
+            <SolvedButton file={file} />
             <FileStarButton file={file} />
             <FileVote key={file.id} path={file.id} />
             <ShareButton title={`${titleOf(file)} past question paper`} />

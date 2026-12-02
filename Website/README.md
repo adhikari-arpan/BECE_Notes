@@ -78,6 +78,7 @@ One-time setup in the Firebase console:
     },
     "cgpa": { "$field": { ".validate": "$field.matches(/^(legacy|y2025|custom|mode|batch)$/) && newData.isString() && newData.val().length <= 50000" } },
     "starredFiles": { "$file": { ".validate": "$file.matches(/^[0-9a-f]{8}$/) && newData.isNumber()" } },
+    "solved": { "$file": { ".validate": "$file.matches(/^[0-9a-f]{8}$/) && newData.isNumber()" } },
     "$other": { ".validate": false }
   }
 }

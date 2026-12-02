@@ -58,6 +58,8 @@ export interface Profile {
   favorites?: Record<string, number>;
   /** Starred files (notes and past papers): file key (fileIndex.ts) → when it was starred. */
   starredFiles?: Record<string, number>;
+  /** Past papers marked solved: file key → when. */
+  solved?: Record<string, number>;
   /** The CGPA calculator's saved grades and choices (cgpaSync.ts), as the same text it keeps in the browser. */
   cgpa?: Record<string, string>;
   createdAt?: number;
@@ -275,7 +277,7 @@ if (typeof window !== 'undefined' && DB_URL && readFlag()) {
 }
 
 /** Per-file marks kept in the profile: file key → when it was set. */
-export type MarkField = 'starredFiles';
+export type MarkField = 'starredFiles' | 'solved';
 /** A mark set while signed out, saved once sign-in finishes. */
 let pendingMark: { field: MarkField; key: string; max: number } | null = null;
 

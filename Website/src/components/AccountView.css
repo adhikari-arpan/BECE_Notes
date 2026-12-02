@@ -55,3 +55,8 @@
 .account-starred small { color: var(--c-5c6b64); font-weight: 500; font-size: 12px; white-space: nowrap; }
 .account-starred button { display: grid; place-items: center; width: 30px; height: 30px; flex-shrink: 0; border: 0; border-radius: 8px; background: transparent; color: var(--c-5c6b64); cursor: pointer; }
 .account-starred button:hover { background: rgba(192,57,43,.08); color: #c0392b; }
+
+.account-solved { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.account-solved li { display: flex; justify-content: space-between; gap: 12px; padding: 7px 10px; border-radius: 8px; background: var(--c-ebf0e8); font-size: 13.5px; color: var(--c-0b1f1a); }
+.account-solved b { color: #1f7a48; }
+:root[data-theme="dark"] .account-solved b { color: #7fd6a4; }

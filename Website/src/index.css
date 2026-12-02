@@ -1606,3 +1606,13 @@ a.account-file svg { flex-shrink: 0; color: #b8860b; }
 .account-file-text small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 500 12px 'DM Sans', sans-serif; color: var(--c-5c6b64); }
 .account-files button { display: grid; place-items: center; width: 30px; height: 30px; flex-shrink: 0; border: 0; border-radius: 8px; background: transparent; color: var(--c-5c6b64); cursor: pointer; }
 .account-files button:hover { background: rgba(192,57,43,.08); color: #c0392b; }
+
+/* Solved past papers (SolvedButton.tsx). */
+button.solved-button { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: 99px; border: 1px solid var(--c-dde3dc); background: transparent; color: var(--c-1d3f35); font: 600 12.5px 'DM Sans', sans-serif; cursor: pointer; white-space: nowrap; }
+button.solved-button:hover:not(:disabled) { border-color: #7cc49a; background: rgba(47,143,91,.08); }
+button.solved-button.is-on { border-color: #7cc49a; background: rgba(47,143,91,.12); color: #1f7a48; }
+:root[data-theme="dark"] button.solved-button.is-on { color: #7fd6a4; }
+button.solved-button:disabled { opacity: .6; cursor: default; }
+.solved-tick { flex-shrink: 0; color: #2f8f5b; }
+:root[data-theme="dark"] .solved-tick { color: #7fd6a4; }
+@media (max-width: 560px) { button.solved-button span { display: none; } button.solved-button { padding: 0 9px; } }
