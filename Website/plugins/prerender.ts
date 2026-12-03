@@ -95,6 +95,44 @@ async function loadNotes(root: string, repoRoot: string): Promise<AppData> {
   }
 }
 
+/**
+ * Builds the app for Node (src/entry-server.tsx, with the same Vite config and plugins as the site) and
+ * draws each route with React. Returns route → the page's HTML; a route that fails to draw is left out
+ * (it keeps the plain summary instead), so one broken page never fails the build.
+ */
+async function renderRoutes(config: ResolvedConfig, routes: string[], warn: (m: string) => void): Promise<Map<string, string>> {
+  const { build } = await import('vite');
+  // Inside node_modules, so the built file finds react, lucide-react... when Node imports it.
+  const outDir = path.join(config.root, 'node_modules', '.bece-ssr');
+  process.env.BECE_SSR_BUILD = '1';
+  try {
+    await build({
+      configFile: config.configFile,
+      root: config.root,
+      mode: config.mode,
+      logLevel: 'warn',
+      build: { ssr: 'src/entry-server.tsx', outDir, emptyOutDir: true, copyPublicDir: false, minify: false, rollupOptions: { output: { entryFileNames: 'entry-server.mjs' } } },
+    });
+  } finally {
+    delete process.env.BECE_SSR_BUILD;
+  }
+  const { render } = (await import(`${pathToFileURL(path.join(outDir, 'entry-server.mjs')).href}?t=${Date.now()}`)) as { render: (href: string) => Promise<string> };
+  const out = new Map<string, string>();
+  for (const route of routes) {
+    try {
+      out.set(route, await render(route));
+    } catch (e) {
+      warn(`[prerender] couldn't draw ${route}: ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  fs.rmSync(outDir, { recursive: true, force: true });
+  return out;
+}
+
+/** Puts the drawn page in place of the loading screen and hidden summary. */
+const withApp = (html: string, app: string | undefined) =>
+  app === undefined ? html : html.replace(/<div id="root">[\s\S]*<\/div>(\s*<\/body>)/, (_m, end: string) => `<div id="root">${app}</div>${end}`);
+
 interface Page {
   route: string;
   title: string;
@@ -496,6 +534,8 @@ export function prerenderPlugin(opts: PrerenderOptions): Plugin {
       config = c;
     },
     async closeBundle() {
+      // The nested build that draws the pages (renderRoutes) runs these plugins too: skip it there.
+      if (process.env.BECE_SSR_BUILD) return;
       const outDir = path.resolve(config.root, config.build.outDir);
       // closeBundle also runs when the build failed: then there's no index.html, and reading it would
       // hide the real error behind "ENOENT ... index.html". Stop and let the build report its own error.
@@ -511,11 +551,12 @@ export function prerenderPlugin(opts: PrerenderOptions): Plugin {
       const data = await loadNotes(config.root, path.resolve(opts.repoRoot));
       const { semesters } = data;
       const pages = buildPages(data, opts);
+      const drawn = await renderRoutes(config, ['/', '/404', ...pages.map((p) => p.route)], (m) => config.logger.warn(m));
       for (const page of pages) {
         // /semester-1 -> semester-1.html (served at /semester-1 via "cleanUrls" in vercel.json).
         const file = path.join(outDir, `${page.route.slice(1)}.html`);
         fs.mkdirSync(path.dirname(file), { recursive: true });
-        fs.writeFileSync(file, renderPage(template, page, opts));
+        fs.writeFileSync(file, withApp(renderPage(template, page, opts), drawn.get(page.route)));
       }
       fs.writeFileSync(path.join(outDir, 'sitemap.xml'), sitemap(pages, opts));
       fs.writeFileSync(path.join(outDir, 'llms.txt'), llmsTxt(semesters, opts));
@@ -536,20 +577,20 @@ export function prerenderPlugin(opts: PrerenderOptions): Plugin {
         files: semesters.reduce((t, s) => t + s.subjects.reduce((u, x) => u + x.files.length, 0), 0),
         papers: data.pastQuestionCollections.reduce((t, c) => t + c.files.length, 0),
       };
-      fs.writeFileSync(path.join(outDir, 'index.html'), home.replace(/<div class="boot"[\s\S]*?<\/div>/, () => homeShell(stats)));
+      fs.writeFileSync(path.join(outDir, 'index.html'), drawn.has('/') ? withApp(home, drawn.get('/')) : home.replace(/<div class="boot"[\s\S]*?<\/div>/, () => homeShell(stats)));
 
       // 404.html: Vercel serves it for any address that matches nothing, so visitors always get the
       // site's own "page not found" (the app shows it for unknown routes), never Vercel's.
-      fs.writeFileSync(path.join(outDir, '404.html'), renderPage(template, {
+      fs.writeFileSync(path.join(outDir, '404.html'), withApp(renderPage(template, {
         route: '/404',
         title: `Page not found | ${opts.siteName}`,
         description: 'This page doesn’t exist on BECE Vault. Browse Pokhara University BE Computer Engineering notes by semester instead.',
         index: false,
         body: `<main><h1>Page not found</h1><p>This page doesn’t exist, or the notes were moved.</p><p><a href="/">Back to ${esc(opts.siteName)} home</a></p></main>`,
-      }, opts));
+      }, opts), drawn.get('/404')));
 
       await pingIndexNow([`${opts.siteUrl}/`, ...pages.filter((p) => p.index !== false).map((p) => `${opts.siteUrl}${p.route}`)], opts, (m) => config.logger.info(m));
-      config.logger.info(`prerendered ${pages.length} pages, sitemap.xml, llms.txt and llms-full.txt`);
+      config.logger.info(`prerendered ${pages.length} pages (${drawn.size} drawn with React), sitemap.xml, llms.txt and llms-full.txt`);
     },
   };
 }

@@ -145,5 +145,5 @@ export function useConsent() {
   return useSyncExternalStore((l) => {
     listeners.add(l);
     return () => listeners.delete(l);
-  }, getSnapshot);
+  }, getSnapshot, getSnapshot);
 }

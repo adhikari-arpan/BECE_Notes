@@ -30,7 +30,7 @@ async function startAnalytics() {
 
 // Starts on the visitor's first interaction (scroll, tap, key) or 8 s after the page loads, whichever
 // comes first — so loading the page itself never waits on Google's scripts.
-if (import.meta.env.PROD) {
+if (import.meta.env.PROD && typeof window !== 'undefined') {
   let started = false;
   const events = ['pointerdown', 'keydown', 'scroll', 'touchstart'] as const;
   const start = () => {

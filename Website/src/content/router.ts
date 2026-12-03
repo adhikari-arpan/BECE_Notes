@@ -24,6 +24,13 @@ export function navigate(to: string, { replace = false } = {}) {
 
 const snapshot = () => window.location.pathname + window.location.search;
 
+/** While prerendering in Node (plugins/prerender.ts) there's no window: the page being drawn is set here. */
+let serverHref = '/';
+export const setServerLocation = (href: string) => {
+  serverHref = href;
+};
+const ORIGIN = 'https://prerender.invalid';
+
 export interface Location {
   /** Path without the deploy base, always starting with `/`. */
   pathname: string;
@@ -37,8 +44,9 @@ export function useLocation(): Location {
       return () => listeners.delete(listener);
     },
     snapshot,
+    () => serverHref,
   );
-  const url = new URL(href, window.location.origin);
+  const url = new URL(href, typeof window === 'undefined' ? ORIGIN : window.location.origin);
   let pathname = decodeURIComponent(url.pathname);
   if (BASE && pathname.startsWith(BASE)) pathname = pathname.slice(BASE.length) || '/';
   return { pathname: pathname.replace(/\/+$/, '') || '/', params: url.searchParams };

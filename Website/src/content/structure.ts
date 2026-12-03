@@ -29,5 +29,5 @@ export function useStructure(): Structure {
   return useSyncExternalStore((l) => {
     listeners.add(l);
     return () => listeners.delete(l);
-  }, getStructure);
+  }, getStructure, getStructure);
 }

@@ -1,6 +1,9 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { createPortal } from 'react-dom';
 
+/** useLayoutEffect in the browser; useEffect while prerendering in Node (where layout effects never run anyway). */
+const useBrowserLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
+
 interface Props {
   value: string;
   onChange: (value: string) => void;
@@ -26,7 +29,7 @@ export function ElectiveInput({ value, onChange, options, placeholder, 'aria-lab
   const shown = open && matches.length > 0;
 
   // Keep the list under (or above, near the bottom of the screen) the input while the page scrolls.
-  useLayoutEffect(() => {
+  useBrowserLayoutEffect(() => {
     if (!shown) return;
     const place = () => {
       const r = inputRef.current?.getBoundingClientRect();

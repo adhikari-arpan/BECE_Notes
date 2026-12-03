@@ -28,6 +28,8 @@ export function ContributingView() {
   const { html, toc } = useMemo(() => {
     // The page has its own heading, so drop the file's "# Contributing to BECE Vault" line.
     const body = guide.replace(/^#\s.*\n/, '');
+    // Prerendering in Node has no DOMParser: the plain guide is enough there (the app redraws it at once).
+    if (typeof DOMParser === 'undefined') return { html: marked.parse(body, { async: false }), toc: [] as TocItem[] };
     const doc = new DOMParser().parseFromString(marked.parse(body, { async: false }), 'text/html');
     doc.querySelectorAll('a[href^="http"], a[href^="mailto"]').forEach((a) => {
       a.setAttribute('target', '_blank');

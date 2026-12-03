@@ -379,6 +379,7 @@ export function useAccount(): AccountState {
       return () => listeners.delete(listener);
     },
     () => state,
+    () => state,
   );
 }
 

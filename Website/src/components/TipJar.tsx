@@ -7,6 +7,9 @@ import {
   closeTipJar, dismissTipNudge, formatRs, openTipJar, useTipJar,
 } from '@/content/tipJar';
 
+/** useLayoutEffect in the browser; useEffect while prerendering in Node (where layout effects never run anyway). */
+const useBrowserLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
+
 /** A steaming cup of chiya, drawn in SVG so it follows the theme. */
 export function ChiyaCup({ size = 64, steam = true }: { size?: number; steam?: boolean }) {
   return (
@@ -83,7 +86,7 @@ export function TipJar() {
   const total = cups * CUP_PRICE;
 
   // Follow the content's height (steps, payment tabs), so CSS can animate it.
-  useLayoutEffect(() => {
+  useBrowserLayoutEffect(() => {
     const el = bodyRef.current;
     if (!open || !el) return;
     const observer = new ResizeObserver(() => setBodyHeight(el.offsetHeight));

@@ -73,5 +73,6 @@ export function useCgpaVersion() {
       return () => listeners.delete(listener);
     },
     () => version,
+    () => version,
   );
 }

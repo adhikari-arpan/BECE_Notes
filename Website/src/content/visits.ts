@@ -301,6 +301,7 @@ export function useSiteStats(): SiteStats {
       return () => listeners.delete(listener);
     },
     () => stats,
+    () => stats,
   );
 }
 

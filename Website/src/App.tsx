@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect } from 'react';
+import { lazy, Suspense, useEffect, useState, type ComponentType } from 'react';
 import { findPastSubject, findSemester, findSubject, fileKey, pastKey, pastQuestionCollections } from '@/content/notes';
 import { HomeView } from '@/components/HomeView';
 import { SemesterView } from '@/components/SemesterView';
@@ -22,25 +22,59 @@ import { sectionFor, subjectKey } from '@/content/analytics';
 import { SITE_URL } from '@/content/watermark';
 
 // Pages other than home/semester/subject load their code only when opened, keeping the first download small.
-const SubjectView = lazy(() => import('@/components/SubjectView').then((m) => ({ default: m.SubjectView })));
-const PastQuestionsPage = lazy(() => import('@/components/SubjectView').then((m) => ({ default: m.PastQuestionsPage })));
-const AboutView = lazy(() => import('@/components/AboutView').then((m) => ({ default: m.AboutView })));
-const ContributorsView = lazy(() => import('@/components/ContributorsView').then((m) => ({ default: m.ContributorsView })));
-const ContributingView = lazy(() => import('@/components/ContributingView').then((m) => ({ default: m.ContributingView })));
-const NotFoundView = lazy(() => import('@/components/NotFoundView').then((m) => ({ default: m.NotFoundView })));
-const PrivacyView = lazy(() => import('@/components/PrivacyView').then((m) => ({ default: m.PrivacyView })));
-const CgpaView = lazy(() => import('@/components/CgpaView').then((m) => ({ default: m.CgpaView })));
-const GradingGuideView = lazy(() => import('@/components/GradingGuideView').then((m) => ({ default: m.GradingGuideView })));
-const PastQuestionsIndexView = lazy(() => import('@/components/PastQuestionsIndexView').then((m) => ({ default: m.PastQuestionsIndexView })));
-const NotesIndexView = lazy(() => import('@/components/NotesIndexView').then((m) => ({ default: m.NotesIndexView })));
-const BeceView = lazy(() => import('@/components/BeceView').then((m) => ({ default: m.BeceView })));
-const PokharaUniversityView = lazy(() => import('@/components/PokharaUniversityView').then((m) => ({ default: m.PokharaUniversityView })));
-const FeedbackView = lazy(() => import('@/components/FeedbackView').then((m) => ({ default: m.FeedbackView })));
-const SendPaperView = lazy(() => import('@/components/SendPaperView').then((m) => ({ default: m.SendPaperView })));
-const SponsorView = lazy(() => import('@/components/SponsorView').then((m) => ({ default: m.SponsorView })));
-const AnalyticsView = lazy(() => import('@/components/AnalyticsView').then((m) => ({ default: m.AnalyticsView })));
-const AccountView = lazy(() => import('@/components/AccountView').then((m) => ({ default: m.AccountView })));
-const SyllabusView = lazy(() => import('@/components/SyllabusView').then((m) => ({ default: m.SyllabusView })));
+// Each can also be loaded ahead (preloadRoute): the prerendered page is then replaced by the same page at
+// once, with no loading spinner in between.
+function page<P extends object>(load: () => Promise<ComponentType<P>>) {
+  let loaded: ComponentType<P> | undefined;
+  const Lazy = lazy(async () => ({ default: (loaded = await load()) })) as unknown as ComponentType<P>;
+  function Page(props: P) {
+    // Fixed for this page's lifetime, so switching from Lazy to the loaded page never remounts it.
+    const [Loaded] = useState(() => loaded);
+    return Loaded ? <Loaded {...props} /> : <Lazy {...props} />;
+  }
+  Page.preload = async () => {
+    loaded ??= await load();
+  };
+  return Page;
+}
+
+const SubjectView = page(() => import('@/components/SubjectView').then((m) => m.SubjectView));
+const PastQuestionsPage = page(() => import('@/components/SubjectView').then((m) => m.PastQuestionsPage));
+const AboutView = page(() => import('@/components/AboutView').then((m) => m.AboutView));
+const ContributorsView = page(() => import('@/components/ContributorsView').then((m) => m.ContributorsView));
+const ContributingView = page(() => import('@/components/ContributingView').then((m) => m.ContributingView));
+const NotFoundView = page(() => import('@/components/NotFoundView').then((m) => m.NotFoundView));
+const PrivacyView = page(() => import('@/components/PrivacyView').then((m) => m.PrivacyView));
+const CgpaView = page(() => import('@/components/CgpaView').then((m) => m.CgpaView));
+const GradingGuideView = page(() => import('@/components/GradingGuideView').then((m) => m.GradingGuideView));
+const PastQuestionsIndexView = page(() => import('@/components/PastQuestionsIndexView').then((m) => m.PastQuestionsIndexView));
+const NotesIndexView = page(() => import('@/components/NotesIndexView').then((m) => m.NotesIndexView));
+const BeceView = page(() => import('@/components/BeceView').then((m) => m.BeceView));
+const PokharaUniversityView = page(() => import('@/components/PokharaUniversityView').then((m) => m.PokharaUniversityView));
+const FeedbackView = page(() => import('@/components/FeedbackView').then((m) => m.FeedbackView));
+const SendPaperView = page(() => import('@/components/SendPaperView').then((m) => m.SendPaperView));
+const SponsorView = page(() => import('@/components/SponsorView').then((m) => m.SponsorView));
+const AnalyticsView = page(() => import('@/components/AnalyticsView').then((m) => m.AnalyticsView));
+const AccountView = page(() => import('@/components/AccountView').then((m) => m.AccountView));
+const SyllabusView = page(() => import('@/components/SyllabusView').then((m) => m.SyllabusView));
+
+const STATIC_PAGES: Record<string, { preload: () => Promise<void> }> = {
+  about: AboutView, contributors: ContributorsView, contributing: ContributingView, privacy: PrivacyView, feedback: FeedbackView,
+  'send-paper': SendPaperView, 'past-questions': PastQuestionsIndexView, 'pokhara-university': PokharaUniversityView,
+  'be-computer-engineering': BeceView, notes: NotesIndexView, 'cgpa-calculator': CgpaView, 'pu-grading-system': GradingGuideView,
+  syllabus: SyllabusView, analytics: AnalyticsView, sponsor: SponsorView, account: AccountView,
+};
+
+/** Loads the code of the page at `pathname` before the app first draws (main.tsx). Never fails. */
+export async function preloadRoute(pathname: string) {
+  const [first, second] = pathname.split('/').filter(Boolean);
+  const wanted = !first ? null
+    : first === 'past-questions' && second ? PastQuestionsPage
+    : first === 'syllabus' ? SyllabusView
+    : !second ? STATIC_PAGES[first] ?? (findSemester(first) ? null : NotFoundView)
+    : SubjectView;
+  await wanted?.preload().catch(() => {});
+}
 
 /** "Semester 1 (I)" / "Semester 1": people search with digits, the curriculum uses Roman numerals. */
 const semNumber = (s: { id: string }) => (/^\d+$/.test(s.id) ? s.id : null);

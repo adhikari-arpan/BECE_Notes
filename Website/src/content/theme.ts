@@ -49,5 +49,6 @@ const subscribe = (listener: () => void) => {
 
 /** The visitor's choice, including "system". */
 export function useThemeMode(): ThemeMode {
-  return useSyncExternalStore(subscribe, () => savedTheme() ?? 'system');
+  // While prerendering (no browser) every page is drawn with the default theme.
+  return useSyncExternalStore(subscribe, () => savedTheme() ?? 'system', () => 'system');
 }

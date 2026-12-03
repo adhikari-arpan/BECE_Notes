@@ -81,6 +81,7 @@ export function useTipJar(): TipJarState {
       return () => listeners.delete(listener);
     },
     () => state,
+    () => state,
   );
 }
 
