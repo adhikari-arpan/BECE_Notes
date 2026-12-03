@@ -27,7 +27,7 @@ export function AccountView() {
         <PageHero title={<>Your <em>Account</em></>} kicker="Optional · Beta" lead="Your subjects, progress and saved grades, on every device. Every note stays free without an account." />
       </section>
 
-      <section className="content-page section-wrap account-page">
+      <section className="section-wrap account-page">
         {!accountsEnabled ? (
           <p className="account-note">Accounts aren’t available right now.</p>
         ) : status === 'checking' && !user ? (
@@ -86,8 +86,6 @@ function Dashboard({ user, profile, error }: { user: AccountUser; profile: Profi
           </div>
         </div>
         <dl className="acc-stats">
-          <div><dt><Star size={14} /> Subjects</dt><dd>{subjects.length}</dd></div>
-          <div><dt><FileStack size={14} /> Starred files</dt><dd>{starredFiles.length}</dd></div>
           <div><dt><CheckCircle2 size={14} /> Papers solved</dt><dd>{solved.length}</dd></div>
           <div><dt><Send size={14} /> Papers sent</dt><dd>{sent.length}</dd></div>
         </dl>

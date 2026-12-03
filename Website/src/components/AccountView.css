@@ -35,7 +35,7 @@ button.acc-chip-add:hover { background: rgba(240,195,74,.12); }
 .acc-ghost { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 36px; padding: 0 14px; border-radius: 10px; border: 1px solid rgba(255,255,255,.22); background: rgba(255,255,255,.06); color: #f8f4e9; font: 600 13px 'DM Sans', sans-serif; cursor: pointer; white-space: nowrap; transition: background .15s, border-color .15s; }
 .acc-ghost:hover { background: rgba(240,195,74,.16); border-color: rgba(240,195,74,.6); }
 .acc-ghost[aria-expanded="true"] { background: #f0c34a; border-color: #f0c34a; color: #0b1f1a; }
-.acc-stats { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 0; }
+.acc-stats { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 220px)); gap: 10px; margin: 0; }
 .acc-stats div { padding: 12px 14px; border-radius: 14px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.1); }
 .acc-stats dt { display: flex; align-items: center; gap: 6px; font: 600 11.5px 'DM Sans', sans-serif; letter-spacing: .02em; color: rgba(248,244,233,.72); }
 .acc-stats dt svg { color: #f0c34a; }
@@ -123,6 +123,7 @@ a.account-pr { display: inline-flex; align-items: center; gap: 5px; flex-shrink:
   .acc-banner-actions { flex-direction: row; width: 100%; }
   .acc-ghost { flex: 1; }
   .acc-stats { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .account-page { width: calc(100% - 32px); }
   .acc-stats dd { font-size: 24px; }
   .account-field-row { flex-direction: column; }
   .account-field-batch { flex: 1; }
