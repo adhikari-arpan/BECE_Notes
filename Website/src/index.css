@@ -1023,6 +1023,7 @@ body.tip-jar-open { overflow: hidden; }
 .elective-menu-up { transform: translateY(-100%); }
 .elective-menu li { padding: 7px 10px; border-radius: 7px; font: 500 12.5px 'DM Sans', sans-serif; color: var(--c-1d3f35); cursor: pointer; }
 .elective-menu li.active { background: var(--c-fff8e1); color: var(--c-0b1f1a); }
+.elective-menu li.elective-hint { position: sticky; top: -4px; margin: -4px -4px 4px; padding: 8px 12px; border-radius: 0; border-bottom: 1px dashed var(--c-e3e6de); background: var(--c-fffdf0); color: var(--c-5c6b64); font: 500 11.5px/1.45 'DM Sans', sans-serif; cursor: default; }
 /* Upload-report popup */
 .cgpa-inline-link, .content-inline-link { border: 0; background: none; padding: 0; color: #1f7a5a; font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
 /* ---------------- Cookie consent bar ---------------- */

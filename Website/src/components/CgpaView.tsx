@@ -355,7 +355,7 @@ function CgpaCalculator({ mode, onMode }: { mode: CgpaMode; onMode: (m: CgpaMode
                                     options={electiveNames}
                                     value={entry.electives[c.code] ?? ''}
                                     onChange={(value) => update(sem.id, (en) => ({ ...en, electives: { ...en.electives, [c.code]: value } }))}
-                                    placeholder={`${c.name}: pick or type a subject`}
+                                    placeholder={`${c.name}: choose or type your subject`}
                                     aria-label={`Which subject you took for ${c.name}`}
                                   />
                                 ) : c.name}
