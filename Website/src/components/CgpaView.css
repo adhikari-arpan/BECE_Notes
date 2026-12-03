@@ -182,6 +182,13 @@
 
 /* Batch year box (next to the mode switch) and the term shown with each semester. */
 .cgpa-batch-row { display: flex; margin-bottom: -6px; }
+.cgpa-batch small { font-weight: 500; color: var(--c-5c6b64); }
+.cgpa-batch small a { color: inherit; text-decoration: underline; }
+.cgpa-batch-value { padding: 5px 12px; border-radius: 99px; border: 1px solid var(--c-e3e6de); background: var(--c-fffdf0); color: var(--c-0b1f1a); font-size: 13px; }
+.cgpa-batch-signin { display: inline-flex; align-items: center; padding: 7px 14px; border: 1px dashed #e5a927; border-radius: 99px; background: transparent; color: #b8860b; font: 700 12.5px 'DM Sans', sans-serif; text-decoration: none; cursor: pointer; }
+.cgpa-batch-signin:hover:not(:disabled) { background: #fff4cf; }
+:root[data-theme="dark"] .cgpa-batch-signin { color: #f0c34a; border-color: rgba(240,195,74,.6); }
+:root[data-theme="dark"] .cgpa-batch-signin:hover:not(:disabled) { background: rgba(240,195,74,.12); }
 .cgpa-batch { display: inline-flex; align-items: center; gap: 8px; font: 600 12px 'DM Sans', sans-serif; color: var(--c-4c5b54); }
 .cgpa-batch select { min-width: 132px; padding: 7px 32px 7px 12px; border: 1px solid var(--c-e3e6de); border-radius: 99px; background: var(--c-fffdf0) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23b8860b' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center; color: var(--c-0b1f1a); font: 600 13px 'DM Sans', sans-serif; cursor: pointer; -webkit-appearance: none; appearance: none; }
 .cgpa-batch select:hover { border-color: var(--c-7d8b84); }

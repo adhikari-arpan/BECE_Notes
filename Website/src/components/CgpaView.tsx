@@ -15,7 +15,7 @@ import {
 import { saveBlob } from '@/content/watermark';
 import { openCookieSettings, useConsent } from '@/content/consent';
 import { cgpaStore, useCgpaVersion } from '@/content/cgpaSync';
-import { useAccount } from '@/content/account';
+import { openSignIn, useAccount } from '@/content/account';
 import './CgpaView.css';
 
 /** Grades are kept separately per curriculum (course codes differ between orders), and for Custom. */
@@ -24,9 +24,6 @@ const storageKey = (mode: CgpaMode) => (mode === 'custom' ? 'bece-cgpa-custom-v1
 const MODE_KEY = 'bece-notes:cgpa-mode';
 /** The student's batch year (e.g. 2023), shared by all modes. */
 const BATCH_KEY = 'bece-notes:cgpa-batch';
-/** Batch years to choose from: the current year back to 2020, newest first (follows the visitor's date). */
-const CURRENT_YEAR = new Date().getFullYear();
-const BATCH_YEARS = Array.from({ length: CURRENT_YEAR - 2020 + 1 }, (_, i) => CURRENT_YEAR - i);
 
 function loadCustom(): CustomData {
   try {
@@ -84,9 +81,10 @@ function CgpaCalculator({ mode, onMode }: { mode: CgpaMode; onMode: (m: CgpaMode
   const sems = derived ? derived.sems : curriculumFor(mode as Structure);
   const entries = derived ? derived.entries : curriculumEntries;
   const { consent } = useConsent();
-  const { status: accountStatus } = useAccount();
+  const { status: accountStatus, profile } = useAccount();
   const [batchText, setBatchText] = useState(() => cgpaStore.get(BATCH_KEY) ?? '');
-  const batch = parseBatch(batchText);
+  // Signed in: the batch comes from the profile (set on /account); otherwise from this browser or a loaded report.
+  const batch = (accountStatus === 'signed-in' ? profile?.batch : null) ?? parseBatch(batchText);
   useEffect(() => {
     cgpaStore.set(BATCH_KEY, batchText);
   }, [batchText]);
@@ -274,28 +272,21 @@ function CgpaCalculator({ mode, onMode }: { mode: CgpaMode; onMode: (m: CgpaMode
         <div className="cgpa-semesters">
           {/* The batch year: sets each semester's term (Fall / Spring) and the subject order. */}
           <div className="cgpa-batch-row">
-            <label className="cgpa-batch">
-              Batch
-              <select
-                value={batch ? String(batch) : ''}
-                onChange={(e) => {
-                  const value = e.target.value;
-                  setBatchText(value);
-                  // The batch decides the subject order: 2025 and later → 2025 onwards, earlier → before 2025.
-                  // Custom stays custom. Saved first, because switching order reopens the calculator.
-                  cgpaStore.set(BATCH_KEY, value);
-                  const year = parseBatch(value);
-                  if (year && !isCustom) {
-                    const order = year >= 2025 ? '2025' : 'pre2025';
-                    if (order !== mode) onMode(order);
-                  }
-                }}
-                aria-label="Your batch year, to show each semester's term (Fall / Spring)"
-              >
-                <option value="">Select batch</option>
-                {BATCH_YEARS.map((y) => <option key={y} value={y}>{y}</option>)}
-              </select>
-            </label>
+            {accountStatus === 'signed-in' && profile?.batch ? (
+              <span className="cgpa-batch">
+                Batch <b className="cgpa-batch-value">{profile.batch}</b>
+                <small>from your profile · <Link to="/account">change</Link></small>
+              </span>
+            ) : accountStatus === 'signed-in' ? (
+              <Link to="/account" className="cgpa-batch-signin">+ Add your batch in your profile</Link>
+            ) : (
+              <span className="cgpa-batch">
+                {batch && <>Batch <b className="cgpa-batch-value">{batch}</b></>}
+                <button type="button" className="cgpa-batch-signin" onClick={openSignIn} disabled={accountStatus === 'checking'}>
+                  {batch ? 'Sign in to save your batch' : '+ Sign in to add your batch'}
+                </button>
+              </span>
+            )}
           </div>
           {sems.map((sem, i) => {
             const entry = entries[sem.id] ?? emptyEntry();
