@@ -183,6 +183,11 @@
 /* Batch year box (next to the mode switch) and the term shown with each semester. */
 .cgpa-batch-row { display: flex; margin-bottom: -6px; }
 .cgpa-batch small { font-weight: 500; color: var(--c-5c6b64); }
+/* "Change it from your profile": only while hovering (or focusing) the batch. */
+.cgpa-batch-profile { position: relative; cursor: default; outline: none; }
+.cgpa-batch-tip { position: absolute; left: 50%; top: calc(100% + 8px); z-index: 5; padding: 5px 10px; border-radius: 8px; background: #0b1f1a; color: #f8f4e9 !important; font: 600 11.5px 'DM Sans', sans-serif !important; white-space: nowrap; opacity: 0; pointer-events: none; transform: translate(-50%, -4px); transition: opacity .15s, transform .15s; }
+.cgpa-batch-profile:hover .cgpa-batch-tip, .cgpa-batch-profile:focus-visible .cgpa-batch-tip { opacity: 1; transform: translate(-50%, 0); }
+:root[data-theme="dark"] .cgpa-batch-tip { background: #f0c34a; color: #0b1f1a !important; }
 .cgpa-batch-value { padding: 5px 12px; border-radius: 99px; border: 1px solid var(--c-e3e6de); background: var(--c-fffdf0); color: var(--c-0b1f1a); font-size: 13px; }
 .cgpa-batch-signin { display: inline-flex; align-items: center; padding: 7px 14px; border: 1px dashed #e5a927; border-radius: 99px; background: transparent; color: #b8860b; font: 700 12.5px 'DM Sans', sans-serif; text-decoration: none; cursor: pointer; }
 .cgpa-batch-signin:hover:not(:disabled) { background: #fff4cf; }

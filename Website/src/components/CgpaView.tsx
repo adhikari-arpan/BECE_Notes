@@ -273,9 +273,9 @@ function CgpaCalculator({ mode, onMode }: { mode: CgpaMode; onMode: (m: CgpaMode
           {/* The batch year: sets each semester's term (Fall / Spring) and the subject order. */}
           <div className="cgpa-batch-row">
             {accountStatus === 'signed-in' && profile?.batch ? (
-              <span className="cgpa-batch">
+              <span className="cgpa-batch cgpa-batch-profile" tabIndex={0}>
                 Batch <b className="cgpa-batch-value">{profile.batch}</b>
-                <small>Change it from your profile</small>
+                <small className="cgpa-batch-tip" role="tooltip">Change it from your profile</small>
               </span>
             ) : accountStatus === 'signed-in' ? (
               <Link to="/account" className="cgpa-batch-signin">+ Add your batch in your profile</Link>
