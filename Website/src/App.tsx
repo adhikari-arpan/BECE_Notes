@@ -14,6 +14,7 @@ import { Link } from '@/components/Link';
 import { SiteSearch } from '@/components/SiteSearch';
 import { MobileMenu } from '@/components/MobileMenu';
 import { AccountButton } from '@/components/AccountButton';
+import { SignInDialog } from '@/components/SignInDialog';
 import '@/content/members';
 import '@/content/cgpaSync';
 import { useLocation } from '@/content/router';
@@ -248,6 +249,7 @@ function App() {
 
       {page !== 'subject' && <Footer />}
       <TipJar />
+      <SignInDialog />
     </div>
   );
 }

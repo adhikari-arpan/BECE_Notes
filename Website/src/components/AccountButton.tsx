@@ -1,6 +1,6 @@
 import { LogIn, UserRound } from 'lucide-react';
 import { Link } from '@/components/Link';
-import { accountsEnabled, signIn, useAccount } from '@/content/account';
+import { accountsEnabled, openSignIn, useAccount } from '@/content/account';
 
 /** Sign-in is new: marked "Beta" wherever it's offered. */
 export const BetaBadge = () => <span className="beta-badge">Beta</span>;
@@ -24,7 +24,7 @@ export function AccountButton() {
     );
   }
   return (
-    <button type="button" className="account-button" onClick={() => void signIn()} disabled={status === 'checking'} title="Sign in with Google (optional)">
+    <button type="button" className="account-button" onClick={openSignIn} disabled={status === 'checking'} title="Sign in with Google (optional)">
       {status === 'checking' ? <UserRound size={15} /> : <LogIn size={15} />}
       <span>Sign in</span>
       <BetaBadge />
