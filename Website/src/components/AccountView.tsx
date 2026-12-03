@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import { Download, LogIn, LogOut, ShieldCheck, Trash2 } from 'lucide-react';
+import { Download, LogOut, ShieldCheck, Trash2 } from 'lucide-react';
 import { PageHero } from '@/components/PageHero';
 import { Loader } from '@/components/Loader';
 import { Link } from '@/components/Link';
 import { Avatar, BetaBadge } from '@/components/AccountButton';
 import { ProfileForm } from '@/components/ProfileForm';
+import { GoogleLogo } from '@/components/GoogleLogo';
 import { StarredSubjects } from '@/components/StarredSubjects';
 import { StarredFiles } from '@/components/StarredFiles';
 import { SolvedSummary } from '@/components/SolvedButton';
@@ -67,7 +68,7 @@ export function AccountView() {
               <li><ShieldCheck size={16} /> Delete your account and its data any time</li>
             </ul>
             <button type="button" className="account-google" onClick={() => void signIn()} disabled={status === 'checking'}>
-              <LogIn size={17} /> Continue with Google
+              <GoogleLogo size={22} /> Continue with Google
             </button>
             {error && <p className="account-error" role="alert">{error}</p>}
             <p className="account-note">See the <Link to="/privacy">privacy policy</Link> for what’s saved.</p>

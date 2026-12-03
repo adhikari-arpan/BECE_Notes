@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { BookMarked, Calculator, CheckCircle2, Clock, GraduationCap, LogIn, Send, Star, X } from 'lucide-react';
+import { BookMarked, Calculator, CheckCircle2, Clock, GraduationCap, Send, Star, X } from 'lucide-react';
+import { GoogleLogo } from '@/components/GoogleLogo';
 import { Link } from '@/components/Link';
 import { Logo } from '@/components/Logo';
 import { BetaBadge } from '@/components/AccountButton';
@@ -59,7 +60,7 @@ export function SignInDialog() {
           ))}
         </ul>
         <button ref={button} type="button" className="signin-google" onClick={() => void signIn()} disabled={status === 'checking'}>
-          <LogIn size={17} /> {status === 'checking' ? 'Opening Google…' : 'Continue with Google'}
+          <GoogleLogo size={22} /> {status === 'checking' ? 'Opening Google…' : 'Continue with Google'}
         </button>
         {error && <p className="signin-error" role="alert">{error}</p>}
         <p className="signin-note">We never see your password. Delete your account any time. <Link to="/privacy" onClick={closeSignIn}>Privacy policy</Link></p>

@@ -1627,3 +1627,6 @@ a.your-semester-chip:hover { border-color: #e8c873; background: #fff4cf; color: 
 
 /* A subject's short description under its title on the subject page (SubjectView.tsx). */
 .ov-desc { max-width: 820px; margin: 12px 0 0; font-size: 14px; line-height: 1.65; color: var(--c-4c5b54); }
+
+/* Google's "G" on Continue with Google buttons (GoogleLogo.tsx). */
+.google-logo { display: inline-grid; place-items: center; flex-shrink: 0; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.06); }
