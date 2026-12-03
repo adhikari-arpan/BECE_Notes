@@ -71,7 +71,7 @@ const CURRICULUM_2025: { id: number; year: string; label: string; courses: Cours
     course('ELEC I', 'Elective I', 3, [3, 1, 2]),
   ] },
   { id: 7, year: 'Year IV', label: 'Semester VII', courses: [
-    course('CMP 424', 'Cloud Computing and Virtualization', 3, [3, 1, 2]),
+    course('CMP 424', 'Cloud Computing and Virtualization', 2, [2, 1, 2]),
     course('CMP 360', 'Data Science and Analytics', 2, [2, 1, 2]),
     course('MGT 290', 'Engineering Economics', 3, [3, 1, 0]),
     course('CMP 362', 'Image Processing and Pattern Recognition', 3, [3, 1, 2]),
