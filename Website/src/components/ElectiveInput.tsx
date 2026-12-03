@@ -26,7 +26,10 @@ export function ElectiveInput({ value, onChange, options, placeholder, 'aria-lab
 
   const query = value.trim().toLowerCase();
   const matches = options.filter((o) => !query || o.toLowerCase().includes(query) && o.toLowerCase() !== query);
-  const shown = open && matches.length > 0;
+  const exact = options.some((o) => o.toLowerCase() === query);
+  // Typed something that isn't in the list: still shown, with a note that it's fine.
+  const custom = !!query && !exact && matches.length === 0;
+  const shown = open && (matches.length > 0 || custom);
 
   // Keep the list under (or above, near the bottom of the screen) the input while the page scrolls.
   useBrowserLayoutEffect(() => {
@@ -94,6 +97,11 @@ export function ElectiveInput({ value, onChange, options, placeholder, 'aria-lab
           className={`elective-menu ${pos.up ? 'elective-menu-up' : ''}`}
           style={{ left: pos.left, top: pos.top, width: pos.width }}
         >
+          <li className="elective-hint" role="presentation">
+            {custom
+              ? <>“{value.trim()}” isn’t in our list. That’s fine: it’s kept just as you typed it.</>
+              : <>Don’t see your elective? Just type its name.</>}
+          </li>
           {matches.map((option, i) => (
             <li
               key={option}
