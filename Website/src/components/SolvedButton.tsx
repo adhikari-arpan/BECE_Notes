@@ -1,6 +1,6 @@
 import { CheckCircle2, Circle } from 'lucide-react';
 import { accountsEnabled, toggleMark, useAccount } from '@/content/account';
-import { fileMarkKey, markedFiles } from '@/content/fileIndex';
+import { fileMarkKey } from '@/content/fileIndex';
 import type { NoteFile } from '@/content/notes';
 
 const MAX_SOLVED = 1000;
@@ -30,24 +30,3 @@ export function SolvedButton({ file }: { file: NoteFile }) {
   );
 }
 
-/** /account: how many past papers are solved, per subject. */
-export function SolvedSummary({ solved }: { solved: Record<string, number> | undefined }) {
-  const files = markedFiles(solved).filter((f) => f.kind === 'paper');
-  const bySubject = new Map<string, number>();
-  for (const f of files) bySubject.set(f.where, (bySubject.get(f.where) ?? 0) + 1);
-  return (
-    <div className="account-card">
-      <h3><CheckCircle2 size={17} /> Solved past papers</h3>
-      {files.length ? (
-        <>
-          <p>You’ve solved <strong>{files.length}</strong> {files.length === 1 ? 'paper' : 'papers'}.</p>
-          <ul className="account-solved">
-            {[...bySubject].sort((a, b) => b[1] - a[1]).map(([where, n]) => <li key={where}><span>{where.replace(' past paper', '')}</span><b>{n}</b></li>)}
-          </ul>
-        </>
-      ) : (
-        <p>None yet. Open a past paper and press <b>Mark solved</b> to track your practice.</p>
-      )}
-    </div>
-  );
-}

@@ -19,6 +19,21 @@ const FEATURES: { icon: LucideIcon; title: string; text: string; tone: [string, 
   { icon: Send, title: 'Get credit', text: 'Papers you send, listed under your name', tone: ['#0f8a8a', '#5fd6d6'] },
 ];
 
+/** The perks as coloured cards: in the sign-in window and on /account when signed out. */
+export function SignInPerks() {
+  return (
+    <ul className="signin-features">
+      {FEATURES.map(({ icon: Icon, title, text, tone }, i) => (
+        <li key={title} style={{ '--tone': tone[0], '--tone-dark': tone[1], animationDelay: `${60 + i * 40}ms` } as CSSProperties}>
+          <span className="signin-icon"><Icon size={17} /></span>
+          <strong>{title}</strong>
+          <small>{text}</small>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 /** "Sign in to BECE Vault": what an account adds, then Continue with Google. Opened by every sign-in button. */
 export function SignInDialog() {
   const { dialogOpen, status, error } = useAccount();
@@ -52,15 +67,7 @@ export function SignInDialog() {
           <h2 id="signin-title">Sign in to BECE Vault <BetaBadge /></h2>
           <p>Free and optional. Every note and past paper stays open without an account; signing in adds:</p>
         </div>
-        <ul className="signin-features">
-          {FEATURES.map(({ icon: Icon, title, text, tone }, i) => (
-            <li key={title} style={{ '--tone': tone[0], '--tone-dark': tone[1], animationDelay: `${60 + i * 40}ms` } as CSSProperties}>
-              <span className="signin-icon"><Icon size={17} /></span>
-              <strong>{title}</strong>
-              <small>{text}</small>
-            </li>
-          ))}
-        </ul>
+        <SignInPerks />
         <button ref={button} type="button" className="signin-google" onClick={() => void signIn()} disabled={status === 'checking'}>
           <GoogleLogo size={22} /> {status === 'checking' ? 'Opening Google…' : 'Continue with Google'}
         </button>
