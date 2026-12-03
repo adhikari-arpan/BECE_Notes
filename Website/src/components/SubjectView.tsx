@@ -113,8 +113,9 @@ export function SubjectView({ semester, subject, requestedFile }: SubjectViewPro
   // Previous / next in the viewer follow the overview's order.
   const order = useMemo(() => overviewOrder(subject), [subject]);
   const at = activeFile ? order.indexOf(activeFile) : -1;
-  // Read (the default) or Browse; a student who picks Browse gets it on every subject.
-  const [mode, setModeState] = useState<'read' | 'browse'>(() => (deviceStore.get(VIEW_KEY) === 'browse' ? 'browse' : 'read'));
+  // Browse (the default: the subject's description, syllabus units and every file, which is also what
+  // search engines read) or Read; a student who picks Read gets it on every subject.
+  const [mode, setModeState] = useState<'read' | 'browse'>(() => (deviceStore.get(VIEW_KEY) === 'read' ? 'read' : 'browse'));
   const setMode = (m: 'read' | 'browse') => {
     setModeState(m);
     deviceStore.set(VIEW_KEY, m);
@@ -354,7 +355,7 @@ function SubjectOverview({ semester, homeSemester, subject, pastPapers }: { seme
       <div className="ov-inner">
         <header className="ov-head">
           <div className="ov-title">
-            <h2>{subject.name}</h2>
+            <h1>{subject.name}</h1>
             <span className="ov-meta">
               {[subject.kind === 'course' && !/^ELEC\b/.test(subject.code) ? subject.code : '', homeSemester.label, subject.credits !== null ? plural(subject.credits, 'credit') : ''].filter(Boolean).join(' · ')}
             </span>
@@ -364,6 +365,7 @@ function SubjectOverview({ semester, homeSemester, subject, pastPapers }: { seme
             <ShareButton title={`${subject.name} notes`} />
           </div>
         </header>
+        {subject.description && <p className="ov-desc">{subject.description}</p>}
         <div className="ov-layout">
         <nav className="ov-chips" aria-label="In this subject">
           {syllabus[0] && <Link to={subjectPath(semester, subject, syllabus[0])} className="ov-chip ov-chip-syllabus"><ScrollText size={14} /> Syllabus</Link>}
