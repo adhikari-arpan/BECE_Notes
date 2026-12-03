@@ -183,7 +183,6 @@
 /* Batch year box (next to the mode switch) and the term shown with each semester. */
 .cgpa-batch-row { display: flex; margin-bottom: -6px; }
 .cgpa-batch small { font-weight: 500; color: var(--c-5c6b64); }
-.cgpa-batch small a { color: inherit; text-decoration: underline; }
 .cgpa-batch-value { padding: 5px 12px; border-radius: 99px; border: 1px solid var(--c-e3e6de); background: var(--c-fffdf0); color: var(--c-0b1f1a); font-size: 13px; }
 .cgpa-batch-signin { display: inline-flex; align-items: center; padding: 7px 14px; border: 1px dashed #e5a927; border-radius: 99px; background: transparent; color: #b8860b; font: 700 12.5px 'DM Sans', sans-serif; text-decoration: none; cursor: pointer; }
 .cgpa-batch-signin:hover:not(:disabled) { background: #fff4cf; }

@@ -275,7 +275,7 @@ function CgpaCalculator({ mode, onMode }: { mode: CgpaMode; onMode: (m: CgpaMode
             {accountStatus === 'signed-in' && profile?.batch ? (
               <span className="cgpa-batch">
                 Batch <b className="cgpa-batch-value">{profile.batch}</b>
-                <small>from your profile · <Link to="/account">change</Link></small>
+                <small>Change it from your profile</small>
               </span>
             ) : accountStatus === 'signed-in' ? (
               <Link to="/account" className="cgpa-batch-signin">+ Add your batch in your profile</Link>
