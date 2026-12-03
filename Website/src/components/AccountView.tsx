@@ -34,14 +34,16 @@ export function AccountView() {
           <div className="account-loading"><Loader label="Checking your sign-in…" /></div>
         ) : status !== 'signed-in' || !user ? (
           <div className="acc-signin">
-            <h2>Sign in to BECE Vault <BetaBadge /></h2>
-            <p>Free and optional. Signing in adds:</p>
+            <div className="acc-signin-text">
+              <h2>Sign in to BECE Vault <BetaBadge /></h2>
+              <p>Free and optional: every note and past paper stays open without an account. Signing in keeps your subjects, progress and grades with you on every device.</p>
+              <button type="button" className="account-google" onClick={() => void signIn()} disabled={status === 'checking'}>
+                <GoogleLogo size={22} /> Continue with Google
+              </button>
+              {error && <p className="account-error" role="alert">{error}</p>}
+              <p className="account-note">We never see your password. See the <Link to="/privacy">privacy policy</Link> for what’s saved.</p>
+            </div>
             <SignInPerks />
-            <button type="button" className="account-google" onClick={() => void signIn()} disabled={status === 'checking'}>
-              <GoogleLogo size={22} /> Continue with Google
-            </button>
-            {error && <p className="account-error" role="alert">{error}</p>}
-            <p className="account-note">We never see your password. See the <Link to="/privacy">privacy policy</Link> for what’s saved.</p>
           </div>
         ) : (
           profile ? <Dashboard user={user} profile={profile} error={error} /> : <div className="account-loading"><Loader label="Loading your account…" /></div>
