@@ -27,7 +27,6 @@ export function AccountButton() {
     <button type="button" className="account-button" onClick={openSignIn} disabled={status === 'checking'} title="Sign in with Google (optional)">
       {status === 'checking' ? <UserRound size={15} /> : <LogIn size={15} />}
       <span>Sign in</span>
-      <BetaBadge />
     </button>
   );
 }

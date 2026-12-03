@@ -5,7 +5,6 @@ import type { CSSProperties } from 'react';
 import { GoogleLogo } from '@/components/GoogleLogo';
 import { Link } from '@/components/Link';
 import { Logo } from '@/components/Logo';
-import { BetaBadge } from '@/components/AccountButton';
 import { closeSignIn, signIn, useAccount } from '@/content/account';
 import './SignInDialog.css';
 
@@ -64,7 +63,7 @@ export function SignInDialog() {
         <button type="button" className="signin-close" onClick={closeSignIn} aria-label="Close"><X size={18} /></button>
         <div className="signin-head">
           <div className="signin-logo"><Logo /></div>
-          <h2 id="signin-title">Sign in to BECE Vault <BetaBadge /></h2>
+          <h2 id="signin-title">Sign in to BECE Vault</h2>
           <p>Free and optional. Every note and past paper stays open without an account; signing in adds:</p>
         </div>
         <SignInPerks />

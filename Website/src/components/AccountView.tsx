@@ -35,7 +35,7 @@ export function AccountView() {
         ) : status !== 'signed-in' || !user ? (
           <div className="acc-signin">
             <div className="acc-signin-text">
-              <h2>Sign in to BECE Vault <BetaBadge /></h2>
+              <h2>Sign in to BECE Vault</h2>
               <p>Free and optional: every note and past paper stays open without an account. Signing in keeps your subjects, progress and grades with you on every device.</p>
               <button type="button" className="account-google" onClick={() => void signIn()} disabled={status === 'checking'}>
                 <GoogleLogo size={22} /> Continue with Google

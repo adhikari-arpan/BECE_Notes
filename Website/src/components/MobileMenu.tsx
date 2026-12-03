@@ -59,7 +59,7 @@ export function MobileMenu({ page }: { page: string }) {
             </Link>
           ) : (
             <button type="button" className="mobile-menu-link" disabled={status === 'checking'} onClick={() => { setOpen(false); openSignIn(); }}>
-              <LogIn size={17} /> Sign in <BetaBadge />
+              <LogIn size={17} /> Sign in
             </button>
           ))}
           <div className="mobile-menu-foot">
