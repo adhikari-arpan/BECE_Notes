@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { BookMarked, Calculator, CheckCircle2, Clock, GraduationCap, Send, Star, X } from 'lucide-react';
+import { Calculator, CheckCircle2, Clock, GraduationCap, Send, Star, X, type LucideIcon } from 'lucide-react';
+import type { CSSProperties } from 'react';
 import { GoogleLogo } from '@/components/GoogleLogo';
 import { Link } from '@/components/Link';
 import { Logo } from '@/components/Logo';
@@ -8,14 +9,14 @@ import { BetaBadge } from '@/components/AccountButton';
 import { closeSignIn, signIn, useAccount } from '@/content/account';
 import './SignInDialog.css';
 
-const FEATURES = [
-  { icon: Star, title: 'Your subjects', text: 'Star subjects and they wait for you at the top of the home page.' },
-  { icon: GraduationCap, title: 'Your semester', text: 'Pick your semester and its subjects are one tap away.' },
-  { icon: Clock, title: 'Continue where you left off', text: 'Your last opened notes and papers, on every device.' },
-  { icon: BookMarked, title: 'Star single files', text: 'Keep the exact notes and past papers you need.' },
-  { icon: CheckCircle2, title: 'Track solved papers', text: 'Mark past papers solved and see your progress per subject.' },
-  { icon: Calculator, title: 'CGPA saved', text: 'Your calculator grades follow you to any device.' },
-  { icon: Send, title: 'Credit for papers you send', text: 'Papers you send are listed under your name.' },
+/** Each perk has its own colour (light, dark) for its icon tile. */
+const FEATURES: { icon: LucideIcon; title: string; text: string; tone: [string, string] }[] = [
+  { icon: Star, title: 'Star what you need', text: 'Subjects, notes and papers, pinned to your home page', tone: ['#d49b12', '#f0c34a'] },
+  { icon: GraduationCap, title: 'Your semester', text: 'Its subjects, one tap away', tone: ['#2f6fd6', '#7fb0ff'] },
+  { icon: Clock, title: 'Pick up where you left off', text: 'Your last files, on any device', tone: ['#7c4dcc', '#b79cff'] },
+  { icon: CheckCircle2, title: 'Track solved papers', text: 'See your progress per subject', tone: ['#1f8a55', '#6fdca0'] },
+  { icon: Calculator, title: 'CGPA, saved', text: 'Your grades follow you everywhere', tone: ['#d2582a', '#ff9d72'] },
+  { icon: Send, title: 'Get credit', text: 'Papers you send, listed under your name', tone: ['#0f8a8a', '#5fd6d6'] },
 ];
 
 /** "Sign in to BECE Vault": what an account adds, then Continue with Google. Opened by every sign-in button. */
@@ -52,10 +53,11 @@ export function SignInDialog() {
           <p>Free and optional. Every note and past paper stays open without an account; signing in adds:</p>
         </div>
         <ul className="signin-features">
-          {FEATURES.map(({ icon: Icon, title, text }) => (
-            <li key={title}>
-              <span className="signin-icon"><Icon size={16} /></span>
-              <span><strong>{title}</strong><small>{text}</small></span>
+          {FEATURES.map(({ icon: Icon, title, text, tone }, i) => (
+            <li key={title} style={{ '--tone': tone[0], '--tone-dark': tone[1], animationDelay: `${60 + i * 40}ms` } as CSSProperties}>
+              <span className="signin-icon"><Icon size={17} /></span>
+              <strong>{title}</strong>
+              <small>{text}</small>
             </li>
           ))}
         </ul>
