@@ -14,8 +14,11 @@ import { Link } from '@/components/Link';
 import { SiteSearch } from '@/components/SiteSearch';
 import { MobileMenu } from '@/components/MobileMenu';
 import { AccountButton } from '@/components/AccountButton';
+import { SignInDialog } from '@/components/SignInDialog';
+import { SignInNudge } from '@/components/SignInNudge';
 import '@/content/members';
 import '@/content/cgpaSync';
+import '@/content/structureFromBatch';
 import { useLocation } from '@/content/router';
 import { trackPageView } from '@/content/visits';
 import { sectionFor, subjectKey } from '@/content/analytics';
@@ -248,6 +251,8 @@ function App() {
 
       {page !== 'subject' && <Footer />}
       <TipJar />
+      <SignInDialog />
+      <SignInNudge />
     </div>
   );
 }

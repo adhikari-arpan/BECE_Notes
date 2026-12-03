@@ -1627,3 +1627,18 @@ a.your-semester-chip:hover { border-color: #e8c873; background: #fff4cf; color: 
 
 /* A subject's short description under its title on the subject page (SubjectView.tsx). */
 .ov-desc { max-width: 820px; margin: 12px 0 0; font-size: 14px; line-height: 1.65; color: var(--c-4c5b54); }
+
+/* Google's "G" on Continue with Google buttons (GoogleLogo.tsx). */
+.google-logo { display: inline-grid; place-items: center; flex-shrink: 0; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.06); }
+
+/* "Sign in to save your progress" (SignInNudge.tsx): bottom-left, like the chiya note on the right. */
+.signin-nudge { position: fixed; left: 18px; bottom: 18px; z-index: 90; display: flex; align-items: center; gap: 12px; max-width: 440px; padding: 12px 12px 12px 14px; border-radius: 16px; background: #173f37; color: #f8f4e9; box-shadow: 0 14px 34px rgba(0,0,0,.28); animation: tip-pop .3s ease-out; }
+.signin-nudge-icon { display: grid; place-items: center; width: 36px; height: 36px; flex-shrink: 0; border-radius: 11px; background: rgba(240,195,74,.16); color: #f0c34a; }
+.signin-nudge p { margin: 0; flex: 1; font-size: 12px; line-height: 1.45; color: rgba(248,244,233,.82); }
+.signin-nudge strong { display: block; margin-bottom: 1px; font-size: 13px; color: #fff; }
+.signin-nudge-cta { flex-shrink: 0; border: 0; border-radius: 99px; padding: 8px 14px; background: #f0c34a; color: #0b1f1a; font: 700 12px 'DM Sans', sans-serif; cursor: pointer; }
+.signin-nudge-cta:hover { background: #f5d06a; }
+.signin-nudge-close { display: grid; place-items: center; width: 28px; height: 28px; flex-shrink: 0; border: 0; border-radius: 8px; background: transparent; color: rgba(248,244,233,.7); cursor: pointer; }
+.signin-nudge-close:hover { background: rgba(255,255,255,.1); color: #fff; }
+@media (max-width: 560px) { .signin-nudge { left: 12px; right: 12px; bottom: 12px; max-width: none; } }
+@media (prefers-reduced-motion: reduce) { .signin-nudge { animation: none; } }

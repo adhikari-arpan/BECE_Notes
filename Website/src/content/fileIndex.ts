@@ -51,3 +51,11 @@ export function markedFiles(marks: Record<string, number> | undefined): IndexedF
       return found ? [found] : [];
     });
 }
+
+/** How many past papers each subject has, keyed like IndexedFile.where ("Applied Physics past paper · Semester I"). */
+export function paperTotals(): Map<string, number> {
+  index ??= build();
+  const totals = new Map<string, number>();
+  for (const f of index.values()) if (f.kind === 'paper') totals.set(f.where, (totals.get(f.where) ?? 0) + 1);
+  return totals;
+}

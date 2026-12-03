@@ -6,6 +6,7 @@ import { FileVote } from '@/components/FileVote';
 import { FileStarButton } from '@/components/FileStarButton';
 import { SolvedButton, SolvedTick, useSolved } from '@/components/SolvedButton';
 import { recordRecent } from '@/content/account';
+import { noteFileOpened } from '@/content/signInNudge';
 import { fileMarkKey } from '@/content/fileIndex';
 import { PageHero } from '@/components/PageHero';
 import { DownloadButton } from '@/components/DownloadButton';
@@ -166,7 +167,9 @@ export function PastQuestionsView({ semester, subject, requestedFile, renderPrev
   const current = elsewhere ?? requestedFile;
   // Signed in: the paper goes on top of "Continue where you left off".
   useEffect(() => {
-    if (current) recordRecent(fileMarkKey(current));
+    if (!current) return;
+    recordRecent(fileMarkKey(current));
+    noteFileOpened();
   }, [current]);
   const open = (file: NoteFile) => {
     if (collectionFiles.includes(file)) {

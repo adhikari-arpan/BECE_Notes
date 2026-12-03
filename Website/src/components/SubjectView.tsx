@@ -32,6 +32,7 @@ import { FavoriteButton } from '@/components/FavoriteButton';
 import { FileVote } from '@/components/FileVote';
 import { FileStarButton } from '@/components/FileStarButton';
 import { recordRecent } from '@/content/account';
+import { noteFileOpened } from '@/content/signInNudge';
 import { fileMarkKey } from '@/content/fileIndex';
 import { Breadcrumbs } from '@/components/Breadcrumbs';
 import { PaperViewer, PastQuestionsView } from '@/components/PastQuestionsView';
@@ -99,7 +100,9 @@ export function SubjectView({ semester, subject, requestedFile }: SubjectViewPro
   const activeFile = requestedFile;
   // Signed in: the file goes on top of "Continue where you left off".
   useEffect(() => {
-    if (activeFile) recordRecent(fileMarkKey(activeFile));
+    if (!activeFile) return;
+    recordRecent(fileMarkKey(activeFile));
+    noteFileOpened();
   }, [activeFile]);
   const openFile = (file: NoteFile) => navigate(subjectPath(semester, subject, file), { replace: true });
   const closeFile = () => navigate(subjectPath(semester, subject), { replace: true });

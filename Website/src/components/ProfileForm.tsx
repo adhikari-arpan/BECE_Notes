@@ -6,7 +6,7 @@ import { semesters } from '@/content/notes';
 const COURSE_SEMESTERS = semesters.filter((s) => /^\d+$/.test(s.id));
 
 /** Name, batch and college on /account. A new account sees it first, with a short welcome. */
-export function ProfileForm({ profile }: { profile: Profile }) {
+export function ProfileForm({ profile, onDone }: { profile: Profile; onDone?: () => void }) {
   const [name, setName] = useState(profile.name);
   const [batch, setBatch] = useState(profile.batch ? String(profile.batch) : '');
   const [semester, setSemester] = useState(profile.semester ?? '');
@@ -25,6 +25,7 @@ export function ProfileForm({ profile }: { profile: Profile }) {
     try {
       await saveProfile({ name, batch: batch ? Number(batch) : null, college: (college || null) as CollegeKey | null, collegeOther, semester: semester || null });
       setSaved(true);
+      onDone?.();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Couldn’t save. Please try again.');
     } finally {
@@ -33,7 +34,7 @@ export function ProfileForm({ profile }: { profile: Profile }) {
   };
 
   return (
-    <form className="account-card account-profile" onSubmit={(e) => void submit(e)} onChange={() => setSaved(false)}>
+    <form className="acc-panel account-profile" onSubmit={(e) => void submit(e)} onChange={() => setSaved(false)}>
       <h3>{isNew ? 'Welcome! Tell us your batch' : 'Your profile'}</h3>
       {isNew && <p>So we know who BECE Vault helps. Only you can see your profile; we count batches and colleges, never names.</p>}
       <label className="account-field">
@@ -74,6 +75,7 @@ export function ProfileForm({ profile }: { profile: Profile }) {
         <button type="submit" className="account-google" disabled={saving}>
           {saved ? <Check size={16} /> : <Save size={16} />} {saving ? 'Saving…' : saved ? 'Saved' : 'Save profile'}
         </button>
+        {onDone && !isNew && <button type="button" className="account-secondary" onClick={onDone}>Cancel</button>}
       </div>
       {error && <p className="account-error" role="alert">{error}</p>}
     </form>

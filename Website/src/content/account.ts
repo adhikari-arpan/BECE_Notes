@@ -82,6 +82,8 @@ export interface AccountState {
   user: AccountUser | null;
   profile: Profile | null;
   error: string | null;
+  /** The "Sign in to BECE Vault" window (SignInDialog.tsx) is open. */
+  dialogOpen: boolean;
 }
 
 const readFlag = () => {
@@ -100,7 +102,7 @@ const writeFlag = (on: boolean) => {
   }
 };
 
-let state: AccountState = { status: 'signed-out', user: null, profile: null, error: null };
+let state: AccountState = { status: 'signed-out', user: null, profile: null, error: null, dialogOpen: false };
 const listeners = new Set<() => void>();
 function set(next: Partial<AccountState>) {
   state = { ...state, ...next };
@@ -123,7 +125,7 @@ function loadAuth(): Promise<Auth> {
         return;
       }
       writeFlag(true);
-      set({ status: 'checking', user: { uid: user.uid, name: user.displayName ?? '', email: user.email ?? '', photo: user.photoURL }, error: null });
+      set({ status: 'checking', user: { uid: user.uid, name: user.displayName ?? '', email: user.email ?? '', photo: user.photoURL }, error: null, dialogOpen: false });
       void loadProfile(user);
     });
     return auth;
@@ -167,6 +169,24 @@ async function loadProfile(user: User) {
     if (current !== user) return;
     set({ status: 'signed-in', profile: { name: user.displayName ?? '' }, error: e instanceof Error ? e.message : String(e) });
   }
+}
+
+/**
+ * Shows the "Sign in to BECE Vault" window, which says what an account adds before offering Google.
+ * Sign-in's code starts downloading now, so Google's window opens straight away on "Continue".
+ */
+export function openSignIn() {
+  set({ dialogOpen: true, error: null });
+  void loadAuth().catch(() => {});
+}
+
+/** Closes that window; a star pressed while signed out is then forgotten. */
+export function closeSignIn() {
+  if (state.status !== 'signed-in') {
+    pendingFavorite = null;
+    pendingMark = null;
+  }
+  set({ dialogOpen: false });
 }
 
 /** Opens Google's sign-in window. */
@@ -254,7 +274,7 @@ export const isFavorite = (profile: Profile | null, subjectId: string) => Boolea
 export async function toggleFavorite(subjectId: string) {
   if (state.status !== 'signed-in' || !state.profile) {
     pendingFavorite = subjectId;
-    return signIn();
+    return openSignIn();
   }
   const favorites = { ...state.profile.favorites };
   const on = !favorites[subjectId];
@@ -295,7 +315,7 @@ let pendingMark: { field: MarkField; key: string; max: number } | null = null;
 export async function toggleMark(field: MarkField, key: string, max: number) {
   if (state.status !== 'signed-in' || !state.profile) {
     pendingMark = { field, key, max };
-    return signIn();
+    return openSignIn();
   }
   const marks = { ...state.profile[field] };
   const on = !marks[key];

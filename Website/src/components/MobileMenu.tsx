@@ -3,7 +3,7 @@ import { BookOpen, Calculator, FileStack, House, LogIn, Menu, ScrollText, X } fr
 import { Link } from '@/components/Link';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { Avatar, BetaBadge } from '@/components/AccountButton';
-import { accountsEnabled, signIn, useAccount } from '@/content/account';
+import { accountsEnabled, openSignIn, useAccount } from '@/content/account';
 
 const LINKS = [
   { to: '/', label: 'Home', icon: House, match: (p: string) => p === 'home' },
@@ -58,8 +58,8 @@ export function MobileMenu({ page }: { page: string }) {
               <Avatar name={user.name || user.email} photo={user.photo} size={20} /> Your account <BetaBadge />
             </Link>
           ) : (
-            <button type="button" className="mobile-menu-link" disabled={status === 'checking'} onClick={() => { setOpen(false); void signIn(); }}>
-              <LogIn size={17} /> Sign in <BetaBadge />
+            <button type="button" className="mobile-menu-link" disabled={status === 'checking'} onClick={() => { setOpen(false); openSignIn(); }}>
+              <LogIn size={17} /> Sign in
             </button>
           ))}
           <div className="mobile-menu-foot">
